@@ -1,0 +1,2404 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AI Stock Monitor สรุปข่าวหุ้นและงบการเงินภาษาไทย">
+  <title>AI Stock Monitor</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #faf9f3;
+      --surface: #fffefa;
+      --ink: #1d332a;
+      --muted: #4e655a;
+      --brand: #28604c;
+      --brand-dark: #1c4335;
+      --brand-light: #d8eee0;
+      --mint: #e2f1e5;
+      --mint-pale: #f1f8ee;
+      --sun: #f9efd3;
+      --peach: #f8e7dd;
+      --lilac: #eeebf8;
+      --sample-bg: #fff0d5;
+      --sample-ink: #73511d;
+      --sample-dot: #aa7225;
+      --glass-white: rgb(255 255 255 / .68);
+      --glass-sheen: rgb(255 255 255 / .88);
+      --glass-clear: rgb(255 255 255 / .34);
+      --glass-rim: #a4c7b5;
+      --glass-dark: #497e68;
+      --glass-mint: #afe2c7;
+      --glass-lilac: #d5c9f0;
+      --glass-peach: #f2cbb9;
+      --glass-warm: #fae6bd;
+      --glass-water: #76c8ad;
+      --glass-jade: #518e77;
+      --lens-shadow: rgb(33 98 76 / .25);
+      --lens-line: rgb(37 107 82 / .21);
+      --focus-glass: #a9dfc5;
+      --focus-rim: #427f67;
+      --shadow: rgb(38 70 53 / .13);
+      --glass-wash: linear-gradient(155deg, var(--glass-sheen), var(--glass-clear) 57%, var(--glass-white));
+      --glass-lens: linear-gradient(163deg, var(--glass-sheen), var(--glass-clear) 68%);
+      --glass-bevel: inset 0 1px 2px var(--glass-sheen), inset 0 -2px 4px var(--shadow);
+      --glass-edge: inset 0 0 0 2px var(--glass-white), inset 0 -4px 7px var(--shadow);
+      --glass-lift: 0 .55rem 1.2rem -.55rem var(--shadow);
+      --glass-emerald: radial-gradient(ellipse at 12% -15%, rgb(255 255 255 / .24), transparent 61%),
+                       linear-gradient(150deg, var(--brand), var(--brand-dark) 70%);
+      --glass-emerald-edge: inset 0 0 0 1px rgb(255 255 255 / .2), inset 0 2px 2px rgb(255 255 255 / .3),
+                            inset 0 -4px 7px rgb(18 52 38 / .46);
+      --art-line: #2d5c49;
+      --art-pin: #9bcaae;
+      --art-face: #c5edce;
+      --art-bright: #eaf8d8;
+      --art-back: #4c8b68;
+      --art-shadow: #b4d9b9;
+      --art-cheek: #f4a38d;
+      --art-white: #ffffef;
+      --art-blue: #b8ddf4;
+      --art-kraft: #edc48f;
+      --art-violet: #b0a2de;
+      --font: "Leelawadee UI", "Noto Sans Thai", "Thonburi", system-ui, sans-serif;
+      --display-font: "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 40rem 31rem at 85% 0%, var(--glass-lilac), transparent 92%),
+        radial-gradient(ellipse 45rem 26rem at 10% 14rem, var(--brand-light), transparent 96%),
+        radial-gradient(ellipse 44rem 30rem at 4% 85%, var(--mint-pale), transparent),
+        radial-gradient(ellipse 36rem 25rem at 97% 97%, var(--sun), transparent),
+        var(--paper);
+      font: 1rem / 1.65 var(--font);
+    }
+
+    h1, h2, h3, h4, p, dl, dd { margin: 0; }
+    a { color: inherit; }
+    button { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
+
+    .sr-only, .symbol-library {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .skip-link {
+      position: fixed;
+      z-index: 5;
+      top: .75rem;
+      left: .75rem;
+      transform: translateY(-200%);
+      padding: .5rem 1rem;
+      border-radius: 2rem;
+      color: var(--surface);
+      background: var(--brand-dark);
+    }
+    .skip-link:focus { transform: none; }
+
+    .icon {
+      width: 1.2em;
+      height: 1.2em;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .wrap { width: min(100% - 2rem, 70rem); margin-inline: auto; }
+
+    .site-header { padding-top: .65rem; }
+    .header-inner {
+      min-height: 3.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .35rem;
+      padding: .42rem .46rem;
+      border: 1px solid var(--glass-rim);
+      border-radius: 1.28rem;
+      background:
+        radial-gradient(ellipse 18rem 4.5rem at 95% 105%, var(--glass-mint), transparent),
+        var(--glass-wash);
+      box-shadow: var(--glass-edge), var(--glass-lift);
+      -webkit-backdrop-filter: blur(12px) saturate(1.17);
+      backdrop-filter: blur(12px) saturate(1.17);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .48rem;
+      font: 750 clamp(.91rem, 3.8vw, 1.12rem) / 1.1 var(--display-font);
+      letter-spacing: -.025em;
+      text-decoration: none;
+    }
+    .brand-icon {
+      display: grid;
+      width: 2.3rem;
+      aspect-ratio: 1;
+      place-items: center;
+      flex: none;
+      border-radius: .8rem;
+      border: 1px solid var(--brand);
+      background: var(--glass-emerald);
+      box-shadow: var(--glass-emerald-edge), var(--glass-lift);
+      color: var(--brand-light);
+      font-size: 1.12rem;
+    }
+    .sample-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .42rem;
+      flex: none;
+      padding: .35rem .62rem;
+      border-radius: 2rem;
+      border: 1px solid var(--glass-sheen);
+      background: var(--glass-lens), var(--sample-bg);
+      box-shadow: var(--glass-bevel), var(--glass-lift);
+      color: var(--sample-ink);
+      font-size: .78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .sample-badge::before {
+      content: "";
+      width: .4rem;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--sample-dot);
+    }
+    .source-badge {
+      --sample-bg: var(--brand-light);
+      --sample-ink: var(--brand-dark);
+      --sample-dot: var(--brand);
+    }
+
+    main { padding-block: 1.15rem 1.7rem; }
+    .stock:not([hidden]) ~ .stock:not([hidden]) { margin-top: 2.5rem; }
+    .stock-nav { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: 1.2rem; }
+    .stock-nav a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 2.75rem;
+      max-inline-size: 100%;
+      padding: .5rem clamp(.48rem, 2.1vw, 1rem);
+      border: 1px solid var(--glass-rim);
+      border-radius: 2rem;
+      background: var(--glass-lens);
+      box-shadow: var(--glass-bevel), var(--glass-lift);
+      color: var(--brand-dark);
+      font-size: .875rem;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+      text-decoration: none;
+    }
+    .stock-nav a[aria-current="true"] {
+      border-color: var(--brand);
+      background: var(--glass-emerald);
+      box-shadow: var(--glass-emerald-edge), var(--glass-lift);
+      color: var(--surface);
+    }
+
+    .hero {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      align-items: center;
+      overflow: hidden;
+      padding: .65rem .65rem .25rem;
+      border: 1px solid var(--glass-rim);
+      border-radius: 2rem;
+      background:
+        radial-gradient(ellipse at 94% 82%, var(--glass-lilac), transparent 52%),
+        radial-gradient(ellipse at 9% 92%, var(--glass-mint), transparent 53%),
+        linear-gradient(130deg, var(--surface), var(--mint-pale) 38%, var(--mint) 100%);
+      box-shadow: 0 .8rem 1.5rem -.8rem var(--shadow);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: .25rem;
+      border: 1px solid var(--glass-sheen);
+      border-radius: inherit;
+      background: linear-gradient(153deg, var(--glass-clear), transparent 52%, var(--glass-clear));
+      box-shadow: var(--glass-edge), 0 1px 4px var(--shadow);
+      pointer-events: none;
+    }
+    .hero-copy {
+      position: relative;
+      z-index: 1;
+      min-width: 0;
+      padding: .9rem .95rem .84rem;
+      border: 1px solid var(--glass-sheen);
+      border-radius: 1.45rem;
+      background: linear-gradient(145deg, var(--glass-sheen), var(--glass-clear) 93%);
+      box-shadow: var(--glass-bevel), var(--glass-lift);
+      -webkit-backdrop-filter: blur(8px) saturate(1.16);
+      backdrop-filter: blur(8px) saturate(1.16);
+    }
+    .ticker {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      padding: .26rem .65rem;
+      border: 1px solid var(--glass-sheen);
+      border-radius: 2rem;
+      background: var(--glass-lens), var(--mint);
+      box-shadow: var(--glass-bevel), var(--glass-lift);
+      color: var(--brand);
+      font: 750 .78rem / 1.45 var(--display-font);
+      letter-spacing: .07em;
+    }
+    .stock-title {
+      margin-block: .45rem .22rem;
+      font: 850 clamp(2.65rem, 11vw, 6.1rem) / 1.02 var(--display-font);
+      letter-spacing: -.07em;
+      color: var(--brand-dark);
+      overflow-wrap: anywhere;
+    }
+    .hero-copy p { color: var(--muted); font-size: clamp(1rem, 2vw, 1.2rem); }
+    .hero-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .65rem;
+      min-height: 2.75rem;
+      margin-top: .62rem;
+      padding: .4rem 1rem;
+      border-radius: 2rem;
+      border: 1px solid var(--brand);
+      background: var(--glass-emerald);
+      box-shadow: var(--glass-emerald-edge), var(--glass-lift);
+      color: var(--surface);
+      font-size: .93rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .hero-link:hover { border-color: var(--glass-dark); }
+    .hero-art {
+      width: min(100%, 34rem);
+      height: clamp(9.8rem, 44vw, 12rem);
+      justify-self: center;
+      margin-block: .12rem -.08rem;
+      display: block;
+    }
+
+    .topic-board {
+      margin-top: 1.2rem;
+      padding: .52rem;
+      border: 1px solid var(--glass-sheen);
+      border-radius: 1.45rem;
+      background:
+        radial-gradient(ellipse at 96% 99%, var(--glass-mint), transparent 51%),
+        radial-gradient(ellipse at 2% 100%, var(--glass-lilac), transparent 52%),
+        var(--glass-wash);
+      box-shadow: var(--glass-bevel), 0 0 0 1px var(--glass-rim), var(--glass-lift);
+      scroll-margin-top: 1rem;
+    }
+    .board-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      padding-inline: .2rem;
+      margin-bottom: .58rem;
+    }
+    .board-heading h3 { font-size: clamp(1.25rem, 3.2vw, 1.65rem); line-height: 1.28; }
+    .gallery-controls { display: flex; gap: .35rem; }
+    .gallery-controls button {
+      display: grid;
+      width: 2.75rem;
+      height: 2.75rem;
+      place-items: center;
+      padding: 0;
+      border: 1px solid var(--glass-rim);
+      border-radius: 50%;
+      background: var(--glass-lens);
+      box-shadow: var(--glass-bevel), var(--glass-lift);
+      color: var(--brand-dark);
+      cursor: pointer;
+    }
+    .gallery-controls button:hover { background: var(--glass-lens), var(--mint); }
+
+    .tone-capex { --tone: var(--mint); --reflection: var(--glass-mint); }
+    .tone-value { --tone: var(--lilac); --reflection: var(--glass-lilac); }
+    .tone-news { --tone: var(--peach); --reflection: var(--glass-peach); }
+    .tone-earnings { --tone: var(--sun); --reflection: var(--glass-warm); }
+
+    .topic-workspace {
+      display: grid;
+      gap: .62rem;
+      min-width: 0;
+    }
+    .topic-gallery {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .55rem;
+    }
+    .topic-choice {
+      position: relative;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: .5rem;
+      min-height: 4.55rem;
+      padding: .56rem;
+      border: 1px solid var(--glass-rim);
+      border-color: color-mix(in srgb, var(--glass-rim) 45%, var(--reflection));
+      border-radius: .95rem;
+      background:
+        radial-gradient(ellipse at 98% 109%, var(--reflection), transparent 68%),
+        var(--glass-wash), var(--tone);
+      box-shadow: var(--glass-edge), var(--glass-lift);
+      text-decoration: none;
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+    .topic-choice:hover { border-color: var(--glass-dark); }
+    .topic-choice[aria-selected="true"] {
+      z-index: 1;
+      border-color: var(--focus-rim);
+      background:
+        radial-gradient(ellipse at 94% 109%, var(--glass-water), transparent 72%),
+        var(--glass-wash), var(--focus-glass);
+      color: var(--brand-dark);
+      box-shadow: var(--glass-edge), 0 .63rem 1.05rem -.66rem var(--lens-shadow);
+    }
+    .choice-icon, .panel-icon {
+      display: grid;
+      width: 2rem;
+      aspect-ratio: 1;
+      place-items: center;
+      border: 1px solid var(--glass-sheen);
+      border-radius: .65rem;
+      background: var(--glass-lens);
+      box-shadow: var(--glass-bevel);
+      color: var(--brand-dark);
+      font-size: 1rem;
+    }
+    .topic-choice[aria-selected="true"] .choice-icon {
+      border-color: var(--brand);
+      background: var(--glass-emerald);
+      color: var(--surface);
+      box-shadow: var(--glass-emerald-edge);
+    }
+    .choice-text { display: grid; gap: .16rem; min-width: 0; }
+    .choice-text strong { font-size: .87rem; line-height: 1.32; overflow-wrap: anywhere; }
+    .choice-text small { color: var(--muted); font-size: .74rem; line-height: 1.35; }
+    .topic-choice[aria-selected="true"] small { color: var(--brand-dark); }
+    .choice-arrow { display: none; }
+
+    .topic-panels { display: grid; gap: .85rem; }
+    .topic-panel {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--glass-rim);
+      border-radius: 1.3rem;
+      background:
+        radial-gradient(ellipse at 101% 101%, var(--reflection), transparent 65%),
+        radial-gradient(ellipse at 0% 94%, var(--mint), transparent 60%),
+        var(--glass-wash);
+      box-shadow: var(--glass-edge), 0 .75rem 1.6rem -.9rem var(--shadow);
+      -webkit-backdrop-filter: blur(7px) saturate(1.12);
+      backdrop-filter: blur(7px) saturate(1.12);
+      scroll-margin-top: 1rem;
+    }
+    .panel-body { padding: 1rem 1.05rem; }
+    .panel-heading {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+      gap: .72rem;
+    }
+    .panel-icon {
+      width: 2.55rem;
+      background: var(--glass-lens), var(--tone);
+      border-radius: .85rem;
+      font-size: 1.16rem;
+    }
+    .panel-topic { color: var(--brand); font-size: .82rem; font-weight: 700; }
+    .panel-heading h4 {
+      font-size: clamp(1.17rem, 2.8vw, 1.65rem);
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    .panel-summary, .details p { max-width: 72ch; color: var(--muted); }
+    .panel-summary { margin-top: .65rem; }
+    .panel-period {
+      margin-top: .5rem;
+      color: var(--brand);
+      font-size: .9rem;
+      font-weight: 700;
+    }
+    .panel-period + .panel-summary { margin-top: .2rem; }
+    .panel-update { margin-top: .48rem; color: var(--muted); font-size: .82rem; }
+    .panel-update .sample-badge { box-shadow: none; }
+    .news-list {
+      display: grid;
+      gap: .5rem;
+      margin: .64rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .news-story {
+      min-width: 0;
+      padding: .52rem .7rem .25rem;
+      border: 1px solid var(--glass-sheen);
+      border-radius: .9rem;
+      background: var(--glass-wash);
+      box-shadow: var(--glass-bevel);
+    }
+    .news-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .05rem .75rem;
+      color: var(--muted);
+      font-size: .8rem;
+      line-height: 1.5;
+    }
+    .news-meta .source-date { min-height: 1.5rem; }
+    .news-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .55rem;
+      min-height: 2.75rem;
+      padding-block: .25rem;
+      color: var(--brand-dark);
+      text-decoration: none;
+      font-weight: 700;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .news-link:hover { text-decoration: underline; text-underline-offset: .17em; }
+    .news-points {
+      margin: .2rem 0 .65rem;
+      padding-inline-start: 1.08rem;
+      color: var(--ink);
+      font-size: .94rem;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+    .news-points li + li { margin-top: .26rem; }
+    .news-points li::marker { color: var(--brand); }
+    .news-keyword-group {
+      display: flex;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: .3rem .6rem;
+      margin: .44rem 0 .4rem;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+    .news-keywords {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .3rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .news-keywords li {
+      padding: .05rem .5rem;
+      border: 1px solid var(--glass-sheen);
+      border-radius: 1rem;
+      background: var(--mint-pale);
+      color: var(--brand-dark);
+      overflow-wrap: anywhere;
+    }
+    .news-article-notice { margin-block: .1rem .35rem; color: var(--muted); font-size: .83rem; }
+    .news-sources { display: flex; flex-wrap: wrap; gap: 0 .8rem; }
+    .metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem;
+      max-width: 32rem;
+      margin-top: .85rem;
+    }
+    .metric {
+      flex: 1 1 4.3rem;
+      min-width: 0;
+      padding: .5rem .65rem;
+      border: 1px solid var(--glass-sheen);
+      border-radius: .8rem;
+      background: var(--glass-wash), var(--tone);
+      box-shadow: var(--glass-bevel);
+    }
+    .metric dt { font-size: .81rem; font-weight: 700; }
+    .metric dd { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 .42rem; }
+    .metric dd strong {
+      color: var(--brand-dark);
+      font: 800 clamp(1.25rem, 4vw, 1.65rem) / 1.15 var(--display-font);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.025em;
+    }
+    .metric dd span { color: var(--muted); font-size: .81rem; }
+    .details { margin-top: .7rem; }
+    .details summary {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      min-height: 2.75rem;
+      padding-inline: .7rem;
+      border: 1px solid var(--glass-sheen);
+      border-radius: 2rem;
+      background: var(--glass-lens);
+      box-shadow: var(--glass-bevel), var(--glass-lift);
+      list-style: none;
+      color: var(--brand);
+      font-weight: 700;
+      font-size: .91rem;
+      cursor: pointer;
+    }
+    .details summary::-webkit-details-marker { display: none; }
+    .details summary:hover span { text-decoration: underline; }
+    .details .hide-details, .details[open] .show-details { display: none; }
+    .details[open] .hide-details { display: inline; }
+    .details[open] summary .icon { transform: rotate(180deg); }
+    .details p { margin-top: .35rem; padding-bottom: .3rem; }
+    .panel-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0 .8rem;
+      margin: auto .45rem .45rem;
+      padding: .15rem .68rem;
+      border: 1px solid var(--glass-sheen);
+      border-radius: .87rem;
+      background: var(--glass-wash);
+      box-shadow: var(--glass-bevel);
+      -webkit-backdrop-filter: blur(6px) saturate(1.1);
+      backdrop-filter: blur(6px) saturate(1.1);
+      color: var(--muted);
+      font-size: .85rem;
+    }
+    .source-date, .source-link { display: inline-flex; align-items: center; gap: .4rem; }
+    .source-date { min-height: 2rem; }
+    .source-link {
+      min-height: 2.75rem;
+      color: var(--brand-dark);
+      text-decoration: underline;
+      text-underline-offset: .2em;
+      font-weight: 700;
+    }
+    .source-link:hover { color: var(--brand); }
+
+    .site-footer { margin-bottom: 1.2rem; }
+    .footer-glass {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: .75rem;
+      border: 1px solid var(--glass-rim);
+      border-radius: 1.65rem;
+      background: linear-gradient(130deg, var(--mint-pale), var(--brand-light) 58%, var(--sun));
+      box-shadow: 0 .8rem 1.5rem -.8rem var(--shadow), inset 0 1px 1px var(--glass-sheen);
+    }
+    .footer-flow {
+      position: absolute;
+      z-index: -2;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .footer-glass::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: .23rem;
+      border: 1px solid var(--glass-sheen);
+      border-radius: 1.4rem;
+      background:
+        radial-gradient(ellipse at 12% 0%, var(--glass-sheen), transparent 52%),
+        linear-gradient(162deg, rgb(255 255 255 / .28), transparent 45%, rgb(255 255 255 / .24));
+      -webkit-backdrop-filter: blur(3px) saturate(1.12);
+      backdrop-filter: blur(3px) saturate(1.12);
+      box-shadow:
+        inset 0 2px 3px var(--glass-sheen),
+        inset 0 -.25rem .45rem rgb(38 70 53 / .12),
+        0 1px 3px var(--shadow);
+      pointer-events: none;
+    }
+    .footer-note {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: .35rem .75rem;
+      padding: .7rem .85rem;
+      border: 1px solid var(--glass-sheen);
+      border-radius: 1rem;
+      background: linear-gradient(155deg, rgb(255 255 255 / .76), rgb(255 255 255 / .34) 58%, rgb(255 255 255 / .56));
+      box-shadow:
+        inset 0 1px 2px var(--glass-sheen),
+        inset 0 -2px 4px var(--shadow),
+        0 .25rem .7rem -.28rem var(--shadow);
+      -webkit-backdrop-filter: blur(9px) saturate(1.18);
+      backdrop-filter: blur(9px) saturate(1.18);
+    }
+    .footer-text {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+      gap: .5rem;
+      color: var(--muted);
+      font-size: .83rem;
+    }
+    .footer-text > .icon { margin-top: .2rem; color: var(--brand); }
+    .footer-text p:first-child { font-weight: 700; color: var(--ink); }
+    .keep-together { white-space: nowrap; }
+    .back-top {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      min-height: 2.75rem;
+      padding-inline: .7rem;
+      border: 1px solid var(--glass-sheen);
+      border-radius: 2rem;
+      background: linear-gradient(165deg, var(--glass-sheen), rgb(255 255 255 / .4));
+      box-shadow: inset 0 1px 1px var(--glass-sheen), 0 2px 5px var(--shadow);
+      color: var(--brand-dark);
+      font-weight: 700;
+      font-size: .82rem;
+      text-decoration: none;
+    }
+    .back-top:hover { background: var(--mint); }
+    .footer-wordmark {
+      padding: .48rem .1rem .13rem;
+      color: var(--glass-dark);
+      text-align: center;
+      font: 750 clamp(1.22rem, 3vw, 2.35rem) / 1.2 var(--display-font);
+      letter-spacing: -.035em;
+      text-shadow: 0 1px var(--glass-sheen), 0 3px 5px var(--shadow);
+    }
+    @supports (background-clip: text) {
+      .footer-wordmark {
+        background: linear-gradient(180deg, var(--glass-dark) 28%, var(--brand) 54%, var(--glass-jade) 68%);
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 1px 0 var(--glass-sheen));
+        text-shadow: none;
+      }
+    }
+
+    @media (min-width: 48rem) {
+      .wrap { width: min(100% - 4rem, 70rem); }
+      .site-header { padding-top: .9rem; }
+      .header-inner { padding-inline: .75rem; }
+      main { padding-block: 1.8rem 2rem; }
+      .hero {
+        grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+        gap: .65rem;
+        min-height: 19rem;
+        padding: .95rem 1.05rem;
+        border-radius: 2.25rem;
+      }
+      .hero-copy { padding: 1.55rem clamp(1.35rem, 2.6vw, 2.4rem); border-radius: 1.65rem; }
+      .hero-art { height: auto; margin: 0; }
+      .hero-link { margin-top: .9rem; }
+      .topic-board { margin-top: 1.65rem; padding: .8rem; }
+      .board-heading { margin-bottom: .7rem; padding-inline: .25rem; }
+      .topic-workspace { grid-template-columns: minmax(12rem, .29fr) minmax(0, 1fr); gap: .8rem; }
+      .topic-gallery {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .5rem;
+        perspective: 58rem;
+      }
+      .topic-choice {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        min-height: 3.7rem;
+        gap: .6rem;
+        padding: .5rem .64rem;
+        border-radius: .92rem;
+        transform: translateZ(var(--tab-depth, 0)) rotateX(var(--tab-angle, 0deg));
+      }
+      .choice-icon { width: 2.1rem; font-size: 1.05rem; }
+      .choice-text strong { font-size: .94rem; }
+      .choice-text small { font-size: .8rem; }
+      .choice-arrow {
+        display: block;
+        line-height: 0;
+        color: var(--brand);
+        opacity: .68;
+      }
+      .topic-choice[aria-selected="true"] .choice-arrow { color: var(--brand-dark); opacity: 1; }
+      .panel-body { padding: 1.15rem 1.45rem .85rem; }
+      .panel-meta { margin-inline: .55rem; padding-inline: .9rem; }
+      .site-footer { margin-bottom: 2rem; }
+      .footer-glass { padding: .85rem; }
+      .footer-note { padding: .6rem 1rem; }
+      .footer-text { font-size: .92rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .topic-choice { transition: none; }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      body { background: var(--paper); }
+      .header-inner, .hero, .hero-copy, .topic-board, .topic-panel, .footer-glass, .footer-note { background: var(--surface); }
+      .hero::after, .lens-optics, .footer-flow, .footer-glass::before { display: none; }
+      .header-inner, .hero-copy, .topic-panel, .panel-meta, .footer-note { -webkit-backdrop-filter: none; backdrop-filter: none; }
+      .stock-nav a, .ticker, .gallery-controls button, .details summary, .panel-meta, .back-top, .news-story { background: var(--mint-pale); }
+      .topic-choice, .choice-icon, .panel-icon, .metric { background: var(--tone); }
+      .sample-badge { background: var(--sample-bg); }
+      .brand-icon, .hero-link, .topic-choice[aria-selected="true"] .choice-icon { background: var(--brand-dark); }
+      .topic-choice[aria-selected="true"] { background: var(--focus-glass); }
+    }
+  </style>
+</head>
+<body id="top">
+  <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-brand" viewBox="0 0 24 24">
+      <path d="M4 20h16M7 16v-4m5 4V8m5 8V5"/><path d="M6 8.5 10 5m4-.5 2-1"/>
+    </symbol>
+    <symbol id="icon-chip" viewBox="0 0 24 24">
+      <rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/><rect x="10" y="10" width="4" height="4" rx="1"/>
+    </symbol>
+    <symbol id="icon-capex" viewBox="0 0 24 24">
+      <rect x="3.5" y="9" width="17" height="11" rx="2.5"/><path d="M8.5 9V7a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2M4 13.5a24 24 0 0 0 16 0M11 15h2"/>
+    </symbol>
+    <symbol id="icon-value" viewBox="0 0 24 24">
+      <path d="m3.5 9 3.7-4h9.6l3.7 4-8.5 10.5L3.5 9Zm.5 0h16m-12.8 0L12 19.5 16.8 9m-9.6 0L9 5m6 0 1.8 4"/>
+    </symbol>
+    <symbol id="icon-news" viewBox="0 0 24 24">
+      <path d="M5 18.5V6a1.5 1.5 0 0 1 1.5-1.5h11A1.5 1.5 0 0 1 19 6v12.5a1.5 1.5 0 0 0 1.5 1.5h-14A1.5 1.5 0 0 1 5 18.5Z"/>
+      <path d="M19 9h1.5a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5M9 9h6m-6 4h6m-6 4h3"/>
+    </symbol>
+    <symbol id="icon-earnings" viewBox="0 0 24 24">
+      <path d="M4 5v14h16M8 15l4-4 3 2 5-6m-4 0h4v4"/><circle cx="8" cy="15" r=".55"/>
+    </symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24">
+      <rect x="4" y="6" width="16" height="14" rx="2.6"/><path d="M8 4v4m8-4v4M4 11h16m-12 4h2m4 0h2"/>
+    </symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/><path d="M12 11.4v4.4m0-7.4h.01"/>
+    </symbol>
+    <symbol id="icon-up" viewBox="0 0 24 24"><path d="m6 14.5 6-6 6 6"/></symbol>
+    <symbol id="icon-down" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
+    <symbol id="icon-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+    <symbol id="icon-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+
+    <symbol id="glass-flow" viewBox="0 0 1100 180" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="glass-flow-mint" x2="100%" y2="32%">
+          <stop stop-color="var(--glass-mint)"/>
+          <stop offset=".62" stop-color="var(--mint)"/>
+          <stop offset="1" stop-color="var(--glass-lilac)"/>
+        </linearGradient>
+        <linearGradient id="glass-flow-warm" x2="100%" y2="45%">
+          <stop stop-color="var(--glass-lilac)"/>
+          <stop offset=".5" stop-color="var(--glass-mint)"/>
+          <stop offset="1" stop-color="var(--glass-warm)"/>
+        </linearGradient>
+        <filter id="glass-flow-refraction" x="-10%" y="-30%" width="120%" height="160%">
+          <feTurbulence type="fractalNoise" baseFrequency=".006 .025" numOctaves="1" seed="7" result="flow"/>
+          <feDisplacementMap in="SourceGraphic" in2="flow" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+      </defs>
+      <path d="M0 101C135 1 247 10 363 70s202 73 343 12S958-5 1100 23V180H0Z" fill="url(#glass-flow-mint)"/>
+      <path d="M0 146c139-72 242-74 380-17s221 43 348-12 271-57 372-19v82H0Z" fill="url(#glass-flow-warm)"/>
+      <g fill="none" filter="url(#glass-flow-refraction)">
+        <path d="M-20 111C133 5 246 14 362 70s204 72 344 11S959-7 1120 27"
+              stroke="var(--glass-dark)" stroke-opacity=".21" stroke-width="9"/>
+        <path d="M-20 104C135-2 250 7 365 65s204 71 344 10S961-12 1120 21"
+              stroke="var(--glass-sheen)" stroke-width="10"/>
+        <path d="M-12 146c152-74 249-74 388-18s222 44 350-11 268-57 391-17"
+              stroke="var(--glass-sheen)" stroke-width="6"/>
+      </g>
+    </symbol>
+
+    <symbol id="stock-lens" viewBox="0 0 600 360">
+      <defs>
+        <pattern id="lens-grid" width="23" height="23" patternUnits="userSpaceOnUse" patternTransform="rotate(-11 300 180)">
+          <path d="M23 0H0v23" fill="none" stroke="var(--lens-line)" stroke-width="1"/>
+        </pattern>
+        <radialGradient id="lens-ambient">
+          <stop stop-color="var(--glass-sheen)"/>
+          <stop offset=".67" stop-color="var(--glass-mint)" stop-opacity=".47"/>
+          <stop offset="1" stop-color="var(--glass-mint)" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="lens-ribbon" x1="0" x2="100%" y1="100%" y2="0">
+          <stop stop-color="var(--glass-lilac)" stop-opacity=".38"/>
+          <stop offset=".35" stop-color="var(--glass-water)"/>
+          <stop offset=".67" stop-color="var(--glass-mint)"/>
+          <stop offset="1" stop-color="var(--glass-warm)" stop-opacity=".84"/>
+        </linearGradient>
+        <radialGradient id="lens-fill" cx=".35" cy=".3" r=".77">
+          <stop stop-color="var(--glass-sheen)" stop-opacity=".31"/>
+          <stop offset=".72" stop-color="var(--brand-light)" stop-opacity=".27"/>
+          <stop offset=".94" stop-color="var(--glass-water)" stop-opacity=".18"/>
+          <stop offset="1" stop-color="var(--glass-dark)" stop-opacity=".44"/>
+        </radialGradient>
+        <linearGradient id="lens-rim" x1="10%" y1="6%" x2="89%" y2="93%">
+          <stop stop-color="var(--art-white)"/>
+          <stop offset=".28" stop-color="var(--glass-sheen)"/>
+          <stop offset=".54" stop-color="var(--glass-jade)"/>
+          <stop offset=".76" stop-color="var(--glass-sheen)"/>
+          <stop offset="1" stop-color="var(--glass-water)"/>
+        </linearGradient>
+        <filter id="lens-bend" x="0" y="0" width="600" height="360" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".007 .011" numOctaves="1" seed="12" result="normal"/>
+          <feDisplacementMap in="SourceGraphic" in2="normal" scale="33" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <filter id="lens-cast-shadow" x="-22%" y="-22%" width="145%" height="157%">
+          <feGaussianBlur stdDeviation="13"/>
+        </filter>
+        <path id="lens-droplet" d="M125 173C121 102 186 43 287 38c113-6 189 44 190 126 2 91-64 147-165 153-103 6-182-46-187-144Z"/>
+        <clipPath id="lens-aperture"><use href="#lens-droplet"></use></clipPath>
+        <g id="lens-scene">
+          <ellipse cx="312" cy="181" rx="277" ry="168" fill="url(#lens-ambient)"/>
+          <path d="M46 272C153 269 159 125 278 136c94 9 126 83 212 35 39-22 63-58 82-95"
+                fill="none" stroke="url(#lens-ribbon)" stroke-width="64" stroke-linecap="round"/>
+          <path d="M41 249c98-4 122-151 239-139 97 10 126 81 205 38 34-19 65-59 83-94"
+                fill="none" stroke="var(--glass-sheen)" stroke-width="4" stroke-linecap="round"/>
+          <path d="M50 297c124-13 140-144 229-138 95 6 133 96 221 44 37-21 56-47 74-78"
+                fill="none" stroke="var(--glass-jade)" stroke-opacity=".31" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="53" y="37" width="492" height="282" rx="88" fill="url(#lens-grid)"/>
+        </g>
+      </defs>
+      <g class="lens-optics">
+        <use href="#lens-scene"></use>
+        <use href="#lens-droplet" y="12" fill="var(--lens-shadow)" filter="url(#lens-cast-shadow)"></use>
+        <g clip-path="url(#lens-aperture)">
+          <use href="#lens-droplet" fill="var(--mint-pale)"></use>
+          <use href="#lens-scene" transform="translate(-35 -20) scale(1.115)" filter="url(#lens-bend)"></use>
+          <use href="#lens-droplet" fill="url(#lens-fill)"></use>
+        </g>
+        <use href="#lens-droplet" fill="none" stroke="url(#lens-rim)" stroke-width="12"></use>
+        <use href="#lens-droplet" fill="none" stroke="var(--glass-jade)" stroke-opacity=".68" stroke-width="1.25"></use>
+        <path d="M139 159c10-51 48-85 105-101m23-5 16-2m152 198c-28 31-67 48-110 51"
+              fill="none" stroke="var(--glass-sheen)" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="500" cy="79" r="19" fill="url(#lens-fill)" stroke="url(#lens-rim)" stroke-width="4"/>
+        <circle cx="110" cy="274" r="12" fill="url(#lens-fill)" stroke="url(#lens-rim)" stroke-width="3"/>
+        <path d="M488 74c2-5 6-7 11-8m-396 205 3-3" stroke="var(--art-white)" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+    </symbol>
+
+    <symbol id="mascot-chip" viewBox="0 0 480 320">
+      <defs>
+        <linearGradient id="art-chip-gradient" x2=".9" y2="1">
+          <stop stop-color="var(--art-face)"/>
+          <stop offset="1" stop-color="var(--art-pin)"/>
+        </linearGradient>
+        <linearGradient id="art-face-gradient" x2=".7" y2="1">
+          <stop stop-color="var(--art-white)"/>
+          <stop offset="1" stop-color="var(--art-bright)"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="246" cy="264" rx="108" ry="10" fill="var(--art-shadow)" opacity=".67"/>
+      <path d="M84 116c1.2 10 5 14 15 15-10 1.2-13.8 5-15 15-1.2-10-5-13.8-15-15 10-1 13.8-5 15-15Z"
+            fill="var(--sun)" stroke="var(--art-line)" stroke-width="1.6"/>
+      <path d="M365 60c1.4 12 6 16.5 18 18-12 1.4-16.6 6-18 18-1.4-12-6-16.6-18-18 12-1.5 16.6-6 18-18Z"
+            fill="var(--art-white)" stroke="var(--art-line)" stroke-width="1.6"/>
+      <circle cx="114" cy="95" r="3.5" fill="var(--art-pin)"/>
+      <circle cx="383" cy="114" r="4" fill="var(--art-pin)"/>
+      <circle cx="347" cy="254" r="3.5" fill="var(--art-pin)"/>
+      <g transform="rotate(12 377 196)">
+        <rect x="348" y="174" width="65" height="52" rx="14" fill="var(--peach)" stroke="var(--art-line)" stroke-width="1.7"/>
+        <path d="M365 210v-11m13 11v-22m13 22v-15" fill="none" stroke="var(--art-line)" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="365" cy="199" r="3" fill="var(--art-bright)"/>
+        <circle cx="378" cy="188" r="3" fill="var(--art-bright)"/>
+        <circle cx="391" cy="195" r="3" fill="var(--art-bright)"/>
+      </g>
+      <g transform="rotate(-9 239 161)" stroke="var(--art-line)" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M197 224c1 15-4 24-16 28-7 2-7 10 1 12 13 3 30-4 35-16l4-17m58-6c4 16 4 22 16 26 9 3 11 11 1 13-13 3-28-5-34-15l-6-17"
+              fill="var(--art-pin)" stroke-width="2.9"/>
+        <path d="M160 157c-22 0-29-4-39-16m197 26c17 6 31 1 42-12" fill="none" stroke-width="5.5"/>
+        <path d="M125 144c-7 2-14-1-17-9-2-6 1-12 5-14 5-2 7 5 9 8 2-6 8-6 10-2 2 5-1 13-7 17Zm232 12c1-7 6-13 11-14 5-1 7 4 4 8 6-1 10 3 7 8-4 7-16 8-22 4Z"
+              fill="var(--art-bright)" stroke-width="2.2"/>
+        <path d="M198 85V70m23 12V67m24 15V67m24 17V69M194 226v14m23-13v14m24-12v14m24-16v14m-110-125h-14m13 26h-14m14 27h-14m15 26h-14m174-76h15m-14 26h14m-14 27h14m-15 26h14"
+              fill="none" stroke="var(--art-back)" stroke-width="8"/>
+        <rect x="160" y="84" width="161" height="146" rx="37" fill="var(--art-back)" stroke-width="3"/>
+        <rect x="152" y="77" width="163" height="145" rx="37" fill="url(#art-chip-gradient)" stroke-width="3"/>
+        <rect x="173" y="98" width="120" height="94" rx="26" fill="url(#art-face-gradient)" stroke-width="2.1"/>
+        <path d="M187 123c3-8 9-12 17-13h49" fill="none" stroke="var(--art-white)" stroke-width="3" opacity=".9"/>
+        <path d="M207 141v8m50-8v8m-31 5c2 8 13 8 15 0" fill="none" stroke-width="4.2"/>
+        <ellipse cx="199" cy="159" rx="8" ry="4.6" fill="var(--art-cheek)" stroke="none" opacity=".76"/>
+        <ellipse cx="266" cy="159" rx="8" ry="4.6" fill="var(--art-cheek)" stroke="none" opacity=".76"/>
+        <path d="M218 207h21m8 0h4" fill="none" stroke="var(--art-back)" stroke-width="2.3"/>
+        <circle cx="173" cy="95" r="2.5" fill="var(--art-white)" stroke="none"/>
+        <circle cx="295" cy="95" r="2.5" fill="var(--art-white)" stroke="none"/>
+      </g>
+      <path d="M113 218h15m-7.5-7.5v15" fill="none" stroke="var(--art-back)" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M319 55h11m-5.5-5.5v11" fill="none" stroke="var(--art-back)" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="mascot-search" viewBox="0 0 480 320">
+      <ellipse cx="240" cy="266" rx="107" ry="10" fill="var(--art-shadow)" opacity=".67"/>
+      <g stroke="var(--art-line)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M185 204q-15 26-30 26m72-20q-2 35 17 40m-97-89q-24 10-34-8" fill="none"/>
+        <path d="m267 176 62 59a17 17 0 0 1-23 25l-64-57" fill="var(--art-blue)"/>
+        <circle cx="215" cy="143" r="81" fill="var(--art-blue)"/>
+        <circle cx="215" cy="143" r="62" fill="var(--art-white)"/>
+        <path d="M165 128q9-30 41-35m-13 46v7m44-7v7m-27 6q5 11 13 0" fill="none"/>
+        <g fill="var(--art-cheek)" stroke="none"><ellipse cx="185" cy="157" rx="8" ry="4.5"/><ellipse cx="244" cy="157" rx="8" ry="4.5"/></g>
+        <path d="M318 103h27m-13.5-13.5v27m25 72h16m-8-8v16" stroke="var(--glass-jade)" stroke-width="3"/>
+      </g>
+    </symbol>
+
+    <symbol id="mascot-parcel" viewBox="0 0 480 320">
+      <ellipse cx="243" cy="267" rx="109" ry="10" fill="var(--art-shadow)" opacity=".67"/>
+      <g stroke="var(--art-line)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M190 221q-8 27-24 31m99-17q7 19 25 18m-139-71q-20-1-31-20m195 39q19 1 37-14" fill="none"/>
+        <path d="m148 119 69-44 110 34v119l-66 28-113-36Z" fill="var(--art-kraft)"/>
+        <path d="m148 119 113 38 66-48-110-34Z" fill="var(--glass-warm)"/>
+        <path d="m261 157 66-48v119l-66 28Z" fill="var(--glass-peach)"/>
+        <path d="m174 102 113 36v37l15-10v-37L190 92Z" fill="var(--art-white)" stroke-width="2.6"/>
+        <path d="M181 173v7m41 7v7m-25-9q4 14 12 4" fill="none"/>
+        <g fill="var(--art-cheek)" stroke="none"><ellipse cx="174" cy="188" rx="7.5" ry="4.5"/><ellipse cx="230" cy="201" rx="7.5" ry="4.5"/></g>
+        <path d="M122 99h16m-8-8v16m220 16h19m-9.5-9.5v19" stroke="var(--glass-jade)" stroke-width="3"/>
+      </g>
+    </symbol>
+
+    <symbol id="mascot-visor" viewBox="0 0 480 320">
+      <ellipse cx="241" cy="264" rx="114" ry="10" fill="var(--art-shadow)" opacity=".67"/>
+      <g stroke="var(--art-line)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M195 222q-9 24-25 30m103-30q6 24 24 29m-112-81q-31 17-54-2m170 11q32 9 49-11" fill="none"/>
+        <rect x="164" y="106" width="155" height="128" rx="58" fill="var(--lilac)"/>
+        <path d="M183 125q15-28 47-26h26q30 0 43 22" fill="none" stroke="var(--art-violet)" stroke-width="11"/>
+        <path d="M170 128q29-23 69-14 33-11 69 9c19 11 25 32 17 48-9 21-28 28-48 20l-23-12q-12-7-25 0l-23 14c-21 11-49 0-55-21-5-16 3-34 19-44Z" fill="var(--art-violet)"/>
+        <path d="M171 145q26-18 59-14m30-2q26-4 45 8" fill="none" stroke="var(--art-white)"/>
+        <path d="M194 157q7-9 15 0m63 0q7-9 15 0m-57 49q11 14 22 0" fill="none"/>
+        <path d="M118 113h22m-11-11v22m199-33h24m-12-12v24" stroke="var(--glass-jade)" stroke-width="3"/>
+      </g>
+    </symbol>
+
+    <symbol id="mascot-wafer" viewBox="0 0 480 320">
+      <ellipse cx="242" cy="267" rx="110" ry="10" fill="var(--art-shadow)" opacity=".67"/>
+      <g stroke="var(--art-line)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M183 211q-7 28-28 35m131-37q6 31 28 37m-157-82q-22-7-30-27m196 40q23-8 29-25" fill="none"/>
+        <path d="M325 152a85 85 0 1 0-93 84l8-9 9 9a85 85 0 0 0 76-84Z" fill="var(--art-blue)"/>
+        <circle cx="240" cy="152" r="67" fill="var(--art-white)" stroke-width="2.5"/>
+        <path d="M205 97v109m23-117v126m24-126v126m23-118v109m-82-97h93m-109 22h126m-129 22h131m-127 22h123m-110 22h95" stroke="var(--glass-water)" stroke-width="2" opacity=".72"/>
+        <rect x="195" y="124" width="89" height="61" rx="21" fill="var(--art-bright)"/>
+        <path d="M218 149v7m42-7v7m-27 4q5 11 13 0" fill="none"/>
+        <g fill="var(--art-cheek)" stroke="none"><ellipse cx="211" cy="166" rx="7" ry="4"/><ellipse cx="267" cy="166" rx="7" ry="4"/></g>
+        <path d="M332 99h22m-11-11v22m-202-7h15m-7.5-7.5v15" stroke="var(--glass-jade)" stroke-width="3"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="#icon-brand"></use></svg></span>
+        <span>AI Stock Monitor</span>
+      </a>
+      <span class="sample-badge source-badge">ข่าวจาก RSS</span>
+    </div>
+  </header>
+
+  <main class="wrap" id="main" tabindex="-1">
+    <h1 class="sr-only">AI Stock Monitor</h1>
+    <nav class="stock-nav" aria-label="รายชื่อหุ้น"><a href="#stock-NVDA">NVDA</a><a href="#stock-GOOGL">GOOGL</a><a href="#stock-AMZN">AMZN</a><a href="#stock-META">META</a><a href="#stock-ASML">ASML</a></nav>
+    <article class="stock" id="stock-NVDA" data-stock data-initial-topic="news" aria-labelledby="stock-title-NVDA">
+        <header class="hero">
+          <div class="hero-copy">
+            <span class="ticker"><svg class="icon" aria-hidden="true"><use href="#icon-chip"></use></svg>NVDA</span>
+            <h2 class="stock-title" id="stock-title-NVDA">NVIDIA</h2>
+            <p>สรุปข่าวหุ้นและงบการเงินภาษาไทย</p>
+            <a class="hero-link" href="#topics-NVDA">ดูสรุปหุ้น <svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg></a>
+          </div>
+          <svg class="hero-art" viewBox="0 0 600 360" aria-hidden="true">
+            <use href="#stock-lens"></use>
+            <use href="#mascot-chip" x="101" y="47" width="395" height="263"></use>
+          </svg>
+        </header>
+
+        <section class="topic-board" id="topics-NVDA" aria-labelledby="topics-title-NVDA">
+          <div class="board-heading">
+            <h3 id="topics-title-NVDA">เลือกหัวข้อ</h3>
+            <div class="gallery-controls" data-gallery-controls hidden>
+              <button type="button" data-topic-step="-1" aria-label="หัวข้อก่อนหน้า"><svg class="icon" aria-hidden="true"><use href="#icon-left"></use></svg></button>
+              <button type="button" data-topic-step="1" aria-label="หัวข้อถัดไป"><svg class="icon" aria-hidden="true"><use href="#icon-right"></use></svg></button>
+            </div>
+            <span class="sr-only" role="status" data-topic-status></span>
+          </div>
+          <div class="topic-workspace">
+            <div class="topic-gallery" data-topic-gallery aria-labelledby="topics-title-NVDA"><a class="topic-choice tone-capex" id="tab-NVDA-capex"
+              href="#panel-NVDA-capex" data-topic-choice aria-label="CapEx / การลงทุน">
+            <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#icon-capex"></use></svg></span>
+            <span class="choice-text"><strong>CapEx / การลงทุน</strong><small>เงินลงทุนในสินทรัพย์</small></span>
+            <span class="choice-arrow"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg></span>
+          </a>
+<a class="topic-choice tone-value" id="tab-NVDA-value"
+              href="#panel-NVDA-value" data-topic-choice aria-label="Fair Value">
+            <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#icon-value"></use></svg></span>
+            <span class="choice-text"><strong>Fair Value</strong><small>Bear / Base / Bull</small></span>
+            <span class="choice-arrow"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg></span>
+          </a>
+<a class="topic-choice tone-news" id="tab-NVDA-news"
+              href="#panel-NVDA-news" data-topic-choice aria-label="ข่าวลงทุน">
+            <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#icon-news"></use></svg></span>
+            <span class="choice-text"><strong>ข่าวลงทุน</strong><small>ข่าวล่าสุดจาก RSS</small></span>
+            <span class="choice-arrow"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg></span>
+          </a>
+<a class="topic-choice tone-earnings" id="tab-NVDA-earnings"
+              href="#panel-NVDA-earnings" data-topic-choice aria-label="การเติบโตของกำไร">
+            <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#icon-earnings"></use></svg></span>
+            <span class="choice-text"><strong>การเติบโตของกำไร</strong><small>เทียบผลประกอบการ</small></span>
+            <span class="choice-arrow"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg></span>
+          </a></div>
+            <div class="topic-panels"><div class="topic-panel tone-capex" id="panel-NVDA-capex" data-topic-panel aria-labelledby="panel-NVDA-capex-title">
+        <div class="panel-body">
+          <div class="panel-heading">
+            <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#icon-capex"></use></svg></span>
+            <div>
+              <p class="panel-topic">CapEx / การลงทุน</p>
+              <h4 id="panel-NVDA-capex-title">เงินสดที่จ่ายเพื่อลงทุนในสินทรัพย์</h4>
+            </div>
+          </div>
+          <p class="panel-period">งวด 26 ม.ค. 2026 ถึง 26 ก.ค. 2026</p>
+          <p class="panel-summary">ยอดจ่ายสะสมตั้งแต่ต้นปีบัญชีสำหรับที่ดิน อาคาร อุปกรณ์ และสินทรัพย์ไม่มีตัวตน ตามงบกระแสเงินสดรวม</p>
+          <dl class="metrics"><div class="metric">
+          <dt>เงินสดจ่ายสะสม</dt>
+          <dd><strong>4,434</strong><span>ล้านดอลลาร์สหรัฐ</span></dd>
+        </div></dl><details class="details">
+          <summary>
+            <span class="show-details">ดูรายละเอียด</span>
+            <span class="hide-details">ย่อรายละเอียด</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <p>งวดสะสมเดียวกันของปีก่อน (27 ม.ค. 2025 ถึง 27 ก.ค. 2025) อยู่ที่ 3,122 ล้านดอลลาร์สหรัฐ</p>
+        </details><p class="panel-update">ตรวจ SEC ล่าสุด <time datetime="2026-12-06T22:02:16+07:00">6 ธ.ค. 2026 22:02 น.</time> (เวลาไทย)</p>
+        </div>
+        <div class="panel-meta">
+        <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><span>ยื่นงบ <time datetime="2026-08-26">26 ส.ค. 2026</time></span></span>
+        <a class="source-link" href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.htm" target="_blank" rel="noopener noreferrer">
+          <span>SEC EDGAR · แบบ 10-Q</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+        </a>
+      </div>
+      </div>
+<div class="topic-panel tone-value" id="panel-NVDA-value" data-topic-panel aria-labelledby="panel-NVDA-value-title">
+        <div class="panel-body">
+          <div class="panel-heading">
+            <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#icon-value"></use></svg></span>
+            <div>
+              <p class="panel-topic">Fair Value</p>
+              <h4 id="panel-NVDA-value-title">รอสมมติฐานสำหรับประเมินมูลค่า</h4>
+            </div>
+          </div>
+          
+          <p class="panel-summary">เปิดดูงบล่าสุดที่ใช้อ้างอิงได้ด้านล่าง ค่าประเมินจะแสดงเมื่อมีสูตรและสมมติฐานที่ตรวจสอบได้</p>
+          <dl class="metrics"><div class="metric">
+          <dt>Bear</dt>
+          <dd><strong>—</strong><span>กรณีระมัดระวัง</span></dd>
+        </div>
+<div class="metric">
+          <dt>Base</dt>
+          <dd><strong>—</strong><span>กรณีฐาน</span></dd>
+        </div>
+<div class="metric">
+          <dt>Bull</dt>
+          <dd><strong>—</strong><span>กรณีเติบโตสูง</span></dd>
+        </div></dl><details class="details">
+          <summary>
+            <span class="show-details">ดูรายละเอียด</span>
+            <span class="hide-details">ย่อรายละเอียด</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <p>เมื่อมีค่าประเมิน การ์ดนี้จะแสดงสูตร สมมติฐาน และที่มาของตัวเลขแต่ละกรณี</p>
+        </details><p class="panel-update">ตรวจ SEC ล่าสุด <time datetime="2026-12-06T22:02:16+07:00">6 ธ.ค. 2026 22:02 น.</time> (เวลาไทย)</p>
+        </div>
+        <div class="panel-meta">
+        <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><span>ยื่นงบ <time datetime="2026-08-26">26 ส.ค. 2026</time></span></span>
+        <a class="source-link" href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.htm" target="_blank" rel="noopener noreferrer">
+          <span>SEC EDGAR · แบบ 10-Q</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+        </a>
+      </div>
+      </div>
+<div class="topic-panel tone-news" id="panel-NVDA-news" data-topic-panel aria-labelledby="panel-NVDA-news-title">
+        <div class="panel-body">
+          <div class="panel-heading">
+            <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#icon-news"></use></svg></span>
+            <div>
+              <p class="panel-topic">ข่าวลงทุน</p>
+              <h4 id="panel-NVDA-news-title">ข่าว NVDA ล่าสุด</h4>
+            </div>
+          </div>
+          
+          <p class="panel-summary">สรุปจากเนื้อหาบทความต้นทาง พร้อมประเด็นสำคัญและคีย์เวิร์ดของแต่ละข่าว</p>
+          <p class="panel-update">ตรวจ RSS ล่าสุด <time datetime="2026-12-06T22:02:16+07:00">6 ธ.ค. 2026 22:02 น.</time> (เวลาไทย)</p><p class="panel-update">Claude สรุปจากบทความ <time datetime="2026-12-06T21:40:19+07:00">6 ธ.ค. 2026 21:40 น.</time> (เวลาไทย)</p><ul class="news-list"><li class="news-story">
+              <div class="news-meta">
+                <span>www.fool.com</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-06T21:05:02+07:00">6 ธ.ค. 2026 21:05 น.</time></span>
+              </div>
+              <a class="news-link" href="https://www.fool.com/investing/2026/12/06/predict-stocks-worth-more-than-nvidia-10-years-from-now/" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>Prediction: 2 Stocks That Will Be Worth More Than Nvidia 10 Years From Now</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <ul class="news-points"><li>บทความคาดการณ์ว่า Apple และ SpaceX จะมีมูลค่าตลาดสูงกว่า Nvidia ภายในปี 2036 โดยผู้เขียนยังถือหุ้น Nvidia อยู่</li><li>Apple มุ่งนำความสามารถด้าน AI มาสู่อุปกรณ์กว่า 2.5 พันล้านเครื่องทั่วโลก และรายงานกระแสเงินสดอิสระ 136 พันล้านดอลลาร์ในปีงบประมาณ 2026 เพิ่มขึ้นราว 38%</li><li>ผู้เขียนคาดการณ์ว่าการควบรวม SpaceX กับ Tesla จะเกิดขึ้น โดยอ้างตัวเลขตลาดรวม 28.5 ล้านล้านดอลลาร์ที่ SpaceX ประมาณการเอง ซึ่งผู้เขียนระบุให้พิจารณาอย่างระมัดระวัง</li><li>บทความระบุว่าหุ้น Nvidia ลดมูลค่าตลาดลงกว่า 2 ล้านล้านดอลลาร์จากจุดสูงสุด โดยโยงกับพฤติกรรมของซีอีโอ Jensen Huang และการที่บอร์ดแต่งตั้งเขากลับมาตามคำขอของประธานาธิบดี Trump</li></ul>
+              <div class="news-keyword-group">
+                <strong>คีย์เวิร์ด</strong>
+                <ul class="news-keywords"><li>Apple</li><li>SpaceX</li><li>Nvidia</li><li>การลงทุนระยะยาว</li></ul>
+              </div>
+            </li>
+<li class="news-story">
+              <div class="news-meta">
+                <span>Yahoo Finance</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-06T20:00:00+07:00">6 ธ.ค. 2026 20:00 น.</time></span>
+              </div>
+              <a class="news-link" href="https://finance.yahoo.com/technology/article/jensen-huangs-washington-disaster-could-become-nvidia-investors-nightmare-130000605.html" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>Jensen Huang&#x27;s Washington disaster could become Nvidia investors&#x27; nightmare</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <ul class="news-points"><li>Jensen Huang ซีอีโอ Nvidia ให้การต่อคณะกรรมาธิการการธนาคารของวุฒิสภาเมื่อวันที่ 3 ธันวาคม และถูกสมาชิกทั้งสองพรรคซักถามอย่างหนัก</li><li>ประเด็นหลักที่ถูกซักถามคือชิป Nvidia ที่หลุดเข้าสู่จีน ความสัมพันธ์กับ Alice Huang ซึ่งถูกกล่าวหาว่าเป็นสายลับจีน และความเข้าใจด้านความมั่นคงแห่งชาติของบริษัท</li><li>ผู้เขียนระบุว่าคณะนิติบัญญัติส่งสัญญาณการสอบสวนเพิ่มเติม และอาจเรียก Huang กลับมาให้การอีกหลายครั้งในปี 2027 ซึ่งเป็นการคาดการณ์ของผู้เขียนบทความ</li><li>บทความวิพากษ์ประเด็นการกำกับดูแลกิจการ เนื่องจาก Huang ยอมรับความสัมพันธ์กับ Alice Huang ซึ่งบริษัทของเธอเป็นลูกค้าของ Nvidia</li></ul>
+              <div class="news-keyword-group">
+                <strong>คีย์เวิร์ด</strong>
+                <ul class="news-keywords"><li>Nvidia</li><li>Jensen Huang</li><li>การกำกับดูแลกิจการ</li><li>ความมั่นคงแห่งชาติ</li></ul>
+              </div>
+            </li></ul><details class="details" open>
+          <summary>
+            <span class="show-details">ดูข่าวเพิ่ม</span>
+            <span class="hide-details">ย่อรายการข่าว</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <ul class="news-list"><li class="news-story">
+              <div class="news-meta">
+                <span>Yahoo Finance</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-06T18:45:06+07:00">6 ธ.ค. 2026 18:45 น.</time></span>
+              </div>
+              <a class="news-link" href="https://finance.yahoo.com/technology/articles/jensen-huang-admits-nvidia-chips-114506675.html" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>Jensen Huang Admits Nvidia Chips Are Being Smuggled as Warren Mocks His &#x27;Imitation of Bambi&#x27;</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <ul class="news-points"><li>Jensen Huang ยอมรับในการให้การต่อวุฒิสภาว่ามีการลักลอบนำชิป Nvidia เข้าสู่จีน แต่ยืนยันว่าคำกล่าวของเขาเป็นความจริง</li><li>วุฒิสมาชิก Elizabeth Warren วิจารณ์ว่า Huang แสร้งทำเป็นไม่รู้เรื่องการเบี่ยงเบนชิปและความสัมพันธ์กับผู้ที่ถูกกล่าวหาว่าเป็นสายลับจีน</li><li>วุฒิสมาชิก John Kennedy ถามว่า Huang พลาดสัญญาณเตือนเกี่ยวกับ Alice Huang อดีตผู้บริหาร Megaspeed หรือไม่ ซึ่งเขามีความสัมพันธ์ด้วย</li><li>หุ้น Nvidia ปรับตัวลดลงกว่า 4% ในการซื้อขายนอกเวลาหลังการให้การ โดยบทความไม่ได้ระบุว่าเป็นผลโดยตรงจากคำให้การเพียงอย่างเดียว</li></ul>
+              <div class="news-keyword-group">
+                <strong>คีย์เวิร์ด</strong>
+                <ul class="news-keywords"><li>Nvidia</li><li>Jensen Huang</li><li>การลักลอบชิป</li><li>วุฒิสภาสหรัฐ</li></ul>
+              </div>
+            </li>
+<li class="news-story">
+              <div class="news-meta">
+                <span>Yahoo Finance</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-06T18:08:00+07:00">6 ธ.ค. 2026 18:08 น.</time></span>
+              </div>
+              <a class="news-link" href="https://finance.yahoo.com/markets/article/a-higher-stakes-fed-meeting-chip-earnings-and-more-nvidia-fallout-what-to-watch-this-week-110800588.html" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>A higher-stakes Fed meeting, chip earnings, and more Nvidia fallout: What to watch this week</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <ul class="news-points"><li>ตลาดสัปดาห์นี้จับตาการประชุมธนาคารกลางสหรัฐ (Fed) เดือนธันวาคม ซึ่งตลาดคาดการณ์การขึ้นดอกเบี้ยอย่างน้อย 25 จุดพื้นฐานเต็มจำนวน</li><li>รายงานผลประกอบการของ Broadcom และ Adobe จะมีขึ้นในวันพุธ โดยนักลงทุนคาดหวังความชัดเจนด้านโครงสร้างพื้นฐาน AI หลังมีความกังวลเรื่องรายได้ของ OpenAI</li><li>ดัชนีราคาผู้บริโภค (CPI) จะเผยแพร่ในวันพฤหัสบดี ซึ่งบทความระบุว่าจะเป็นตัวชี้วัดความคืบหน้าของ Fed</li><li>บทความรายงานว่า Huang ดูไม่สบายใจระหว่างการซักถามในรัฐสภา โดยเฉพาะเมื่อ Elizabeth Warren ตั้งคำถามเรื่องความถูกต้องของคำให้สัมภาษณ์ก่อนหน้า</li></ul>
+              <div class="news-keyword-group">
+                <strong>คีย์เวิร์ด</strong>
+                <ul class="news-keywords"><li>Fed</li><li>Broadcom</li><li>ดอกเบี้ย</li><li>Nvidia</li></ul>
+              </div>
+            </li>
+<li class="news-story">
+              <div class="news-meta">
+                <span>NVIDIA Newsroom</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-01T17:00:00+07:00">1 ธ.ค. 2026 17:00 น.</time></span>
+              </div>
+              <a class="news-link" href="https://nvidianews.nvidia.com/news/nvidia-and-us-technology-leaders-make-agents-faster-and-safer" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>NVIDIA and US Technology Leaders Make Agents Faster and Safer</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <ul class="news-points"><li>NVIDIA ประกาศเปิดตัวระบบ Vera RTX PRO Server และซอฟต์แวร์ที่ช่วยให้ AI Agent ทำงานได้เร็วขึ้นและควบคุมได้ดีขึ้น</li><li>บริษัทระบุว่าเซิร์ฟเวอร์ดังกล่าวทำงานได้เร็วกว่าเซิร์ฟเวอร์ x86 ที่ใช้เฉพาะ CPU สูงสุด 200 เท่าสำหรับแอปพลิเคชัน CUDA-X ที่ระบุ ตามที่บริษัทระบุเอง</li><li>พันธมิตรด้านความปลอดภัยไซเบอร์ เช่น CrowdStrike, Cisco และ Palo Alto Networks ทดสอบการทำงานของโมเดลความปลอดภัยบน NVIDIA Groq 3 LPX ซึ่งบริษัทระบุว่าเร็วขึ้นสูงสุด 20 เท่า</li><li>NVIDIA ขยายซอฟต์แวร์ OpenShell ด้วยการมีส่วนร่วมโอเพนซอร์สใหม่ โดยมีบริษัทอย่าง Anthropic และ Palantir ร่วมพัฒนา</li></ul>
+              <div class="news-keyword-group">
+                <strong>คีย์เวิร์ด</strong>
+                <ul class="news-keywords"><li>NVIDIA</li><li>AI Agent</li><li>ความปลอดภัยไซเบอร์</li><li>OpenShell</li></ul>
+              </div>
+            </li></ul>
+        </details><details class="details">
+          <summary>
+            <span class="show-details">ดูข่าวที่ยังไม่มีสรุป</span>
+            <span class="hide-details">ย่อรายการข่าวที่ยังไม่มีสรุป</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <ul class="news-list"><li class="news-story">
+              <div class="news-meta">
+                <span>www.tikr.com</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-06T21:35:31+07:00">6 ธ.ค. 2026 21:35 น.</time></span>
+              </div>
+              <a class="news-link" href="https://www.tikr.com/blog/trumps-commerce-chief-lutnick-says-i-have-nothing-to-hide-his-december-17-hearing-puts-nvidias-asia-sales-on-trial?ref=yahoofinance&amp;tlnk=yf-261206-r6jgmr7r" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>Trump’s Commerce Chief Lutnick Says “I Have Nothing to Hide.” His December 17 Hearing Puts Nvidia’s Asia Sales on Trial</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <p class="news-article-notice">อ่านเนื้อหาจากต้นทางไม่ได้</p>
+            </li>
+<li class="news-story">
+              <div class="news-meta">
+                <span>Yahoo Finance</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-06T20:48:52+07:00">6 ธ.ค. 2026 20:48 น.</time></span>
+              </div>
+              <a class="news-link" href="https://finance.yahoo.com/m/2a4af5f2-5e3e-3b8f-a403-909c0670157a/dow-jones-futures-due-with.html" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>Dow Jones Futures Due With Nvidia Accounting In Focus. 23-Hour Trading Begins Tonight.</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <p class="news-article-notice">อ่านเนื้อหาจากต้นทางไม่ได้</p>
+            </li></ul>
+        </details>
+        </div>
+        
+      </div>
+<div class="topic-panel tone-earnings" id="panel-NVDA-earnings" data-topic-panel aria-labelledby="panel-NVDA-earnings-title">
+        <div class="panel-body">
+          <div class="panel-heading">
+            <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#icon-earnings"></use></svg></span>
+            <div>
+              <p class="panel-topic">การเติบโตของกำไร</p>
+              <h4 id="panel-NVDA-earnings-title">กำไรสุทธิรายไตรมาส</h4>
+            </div>
+          </div>
+          <p class="panel-period">งวด 27 เม.ย. 2026 ถึง 26 ก.ค. 2026</p>
+          <p class="panel-summary">กำไรสุทธิตามมาตรฐาน US GAAP จากงบกำไรขาดทุนรวมของบริษัท</p>
+          <dl class="metrics"><div class="metric">
+          <dt>กำไรสุทธิ US GAAP</dt>
+          <dd><strong>59,688</strong><span>ล้านดอลลาร์สหรัฐ</span></dd>
+        </div>
+<div class="metric">
+          <dt>เปลี่ยนแปลงจากงวดเดียวกันปีก่อน</dt>
+          <dd><strong>+125.9%</strong><span></span></dd>
+        </div></dl><details class="details">
+          <summary>
+            <span class="show-details">ดูรายละเอียด</span>
+            <span class="hide-details">ย่อรายละเอียด</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <p>งวดเดียวกันของปีก่อน (28 เม.ย. 2025 ถึง 27 ก.ค. 2025) มีกำไรสุทธิ 26,422 ล้านดอลลาร์สหรัฐ คำนวณอัตราเปลี่ยนแปลงจากกำไรสุทธิของทั้งสองงวดในแบบยื่นฉบับเดียวกัน</p>
+        </details><p class="panel-update">ตรวจ SEC ล่าสุด <time datetime="2026-12-06T22:02:16+07:00">6 ธ.ค. 2026 22:02 น.</time> (เวลาไทย)</p>
+        </div>
+        <div class="panel-meta">
+        <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><span>ยื่นงบ <time datetime="2026-08-26">26 ส.ค. 2026</time></span></span>
+        <a class="source-link" href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.htm" target="_blank" rel="noopener noreferrer">
+          <span>SEC EDGAR · แบบ 10-Q</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+        </a>
+      </div>
+      </div></div>
+          </div>
+        </section>
+      </article>
+<article class="stock" id="stock-GOOGL" data-stock data-initial-topic="news" aria-labelledby="stock-title-GOOGL">
+        <header class="hero">
+          <div class="hero-copy">
+            <span class="ticker"><svg class="icon" aria-hidden="true"><use href="#icon-chip"></use></svg>GOOGL</span>
+            <h2 class="stock-title" id="stock-title-GOOGL">Alphabet</h2>
+            <p>สรุปข่าวหุ้นและงบการเงินภาษาไทย</p>
+            <a class="hero-link" href="#topics-GOOGL">ดูสรุปหุ้น <svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg></a>
+          </div>
+          <svg class="hero-art" viewBox="0 0 600 360" aria-hidden="true">
+            <use href="#stock-lens"></use>
+            <use href="#mascot-search" x="101" y="47" width="395" height="263"></use>
+          </svg>
+        </header>
+
+        <section class="topic-board" id="topics-GOOGL" aria-labelledby="topics-title-GOOGL">
+          <div class="board-heading">
+            <h3 id="topics-title-GOOGL">เลือกหัวข้อ</h3>
+            <div class="gallery-controls" data-gallery-controls hidden>
+              <button type="button" data-topic-step="-1" aria-label="หัวข้อก่อนหน้า"><svg class="icon" aria-hidden="true"><use href="#icon-left"></use></svg></button>
+              <button type="button" data-topic-step="1" aria-label="หัวข้อถัดไป"><svg class="icon" aria-hidden="true"><use href="#icon-right"></use></svg></button>
+            </div>
+            <span class="sr-only" role="status" data-topic-status></span>
+          </div>
+          <div class="topic-workspace">
+            <div class="topic-gallery" data-topic-gallery aria-labelledby="topics-title-GOOGL"><a class="topic-choice tone-capex" id="tab-GOOGL-capex"
+              href="#panel-GOOGL-capex" data-topic-choice aria-label="CapEx / การลงทุน">
+            <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#icon-capex"></use></svg></span>
+            <span class="choice-text"><strong>CapEx / การลงทุน</strong><small>เงินลงทุนในสินทรัพย์</small></span>
+            <span class="choice-arrow"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg></span>
+          </a>
+<a class="topic-choice tone-value" id="tab-GOOGL-value"
+              href="#panel-GOOGL-value" data-topic-choice aria-label="Fair Value">
+            <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#icon-value"></use></svg></span>
+            <span class="choice-text"><strong>Fair Value</strong><small>Bear / Base / Bull</small></span>
+            <span class="choice-arrow"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg></span>
+          </a>
+<a class="topic-choice tone-news" id="tab-GOOGL-news"
+              href="#panel-GOOGL-news" data-topic-choice aria-label="ข่าวลงทุน">
+            <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#icon-news"></use></svg></span>
+            <span class="choice-text"><strong>ข่าวลงทุน</strong><small>ข่าวล่าสุดจาก RSS</small></span>
+            <span class="choice-arrow"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg></span>
+          </a>
+<a class="topic-choice tone-earnings" id="tab-GOOGL-earnings"
+              href="#panel-GOOGL-earnings" data-topic-choice aria-label="การเติบโตของกำไร">
+            <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#icon-earnings"></use></svg></span>
+            <span class="choice-text"><strong>การเติบโตของกำไร</strong><small>เทียบผลประกอบการ</small></span>
+            <span class="choice-arrow"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg></span>
+          </a></div>
+            <div class="topic-panels"><div class="topic-panel tone-capex" id="panel-GOOGL-capex" data-topic-panel aria-labelledby="panel-GOOGL-capex-title">
+        <div class="panel-body">
+          <div class="panel-heading">
+            <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#icon-capex"></use></svg></span>
+            <div>
+              <p class="panel-topic">CapEx / การลงทุน</p>
+              <h4 id="panel-GOOGL-capex-title">เงินสดที่จ่ายเพื่อลงทุนในสินทรัพย์</h4>
+            </div>
+          </div>
+          <p class="panel-period">งวด 1 ม.ค. 2026 ถึง 30 ก.ย. 2026</p>
+          <p class="panel-summary">ยอดจ่ายสะสมตั้งแต่ต้นปีบัญชีสำหรับที่ดิน อาคาร และอุปกรณ์ ตามงบกระแสเงินสดรวม</p>
+          <dl class="metrics"><div class="metric">
+          <dt>เงินสดจ่ายสะสม</dt>
+          <dd><strong>131,953</strong><span>ล้านดอลลาร์สหรัฐ</span></dd>
+        </div></dl><details class="details">
+          <summary>
+            <span class="show-details">ดูรายละเอียด</span>
+            <span class="hide-details">ย่อรายละเอียด</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <p>งวดสะสมเดียวกันของปีก่อน (1 ม.ค. 2025 ถึง 30 ก.ย. 2025) อยู่ที่ 63,596 ล้านดอลลาร์สหรัฐ</p>
+        </details><p class="panel-update">ตรวจ SEC ล่าสุด <time datetime="2026-12-06T22:02:19+07:00">6 ธ.ค. 2026 22:02 น.</time> (เวลาไทย)</p>
+        </div>
+        <div class="panel-meta">
+        <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><span>ยื่นงบ <time datetime="2026-10-29">29 ต.ค. 2026</time></span></span>
+        <a class="source-link" href="https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/0001652044-26-000084-index.htm" target="_blank" rel="noopener noreferrer">
+          <span>SEC EDGAR · แบบ 10-Q</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+        </a>
+      </div>
+      </div>
+<div class="topic-panel tone-value" id="panel-GOOGL-value" data-topic-panel aria-labelledby="panel-GOOGL-value-title">
+        <div class="panel-body">
+          <div class="panel-heading">
+            <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#icon-value"></use></svg></span>
+            <div>
+              <p class="panel-topic">Fair Value</p>
+              <h4 id="panel-GOOGL-value-title">รอสมมติฐานสำหรับประเมินมูลค่า</h4>
+            </div>
+          </div>
+          
+          <p class="panel-summary">เปิดดูงบล่าสุดที่ใช้อ้างอิงได้ด้านล่าง ค่าประเมินจะแสดงเมื่อมีสูตรและสมมติฐานที่ตรวจสอบได้</p>
+          <dl class="metrics"><div class="metric">
+          <dt>Bear</dt>
+          <dd><strong>—</strong><span>กรณีระมัดระวัง</span></dd>
+        </div>
+<div class="metric">
+          <dt>Base</dt>
+          <dd><strong>—</strong><span>กรณีฐาน</span></dd>
+        </div>
+<div class="metric">
+          <dt>Bull</dt>
+          <dd><strong>—</strong><span>กรณีเติบโตสูง</span></dd>
+        </div></dl><details class="details">
+          <summary>
+            <span class="show-details">ดูรายละเอียด</span>
+            <span class="hide-details">ย่อรายละเอียด</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <p>เมื่อมีค่าประเมิน การ์ดนี้จะแสดงสูตร สมมติฐาน และที่มาของตัวเลขแต่ละกรณี</p>
+        </details><p class="panel-update">ตรวจ SEC ล่าสุด <time datetime="2026-12-06T22:02:19+07:00">6 ธ.ค. 2026 22:02 น.</time> (เวลาไทย)</p>
+        </div>
+        <div class="panel-meta">
+        <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><span>ยื่นงบ <time datetime="2026-10-29">29 ต.ค. 2026</time></span></span>
+        <a class="source-link" href="https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/0001652044-26-000084-index.htm" target="_blank" rel="noopener noreferrer">
+          <span>SEC EDGAR · แบบ 10-Q</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+        </a>
+      </div>
+      </div>
+<div class="topic-panel tone-news" id="panel-GOOGL-news" data-topic-panel aria-labelledby="panel-GOOGL-news-title">
+        <div class="panel-body">
+          <div class="panel-heading">
+            <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#icon-news"></use></svg></span>
+            <div>
+              <p class="panel-topic">ข่าวลงทุน</p>
+              <h4 id="panel-GOOGL-news-title">ข่าว GOOGL ล่าสุด</h4>
+            </div>
+          </div>
+          
+          <p class="panel-summary">สรุปจากเนื้อหาบทความต้นทาง พร้อมประเด็นสำคัญและคีย์เวิร์ดของแต่ละข่าว</p>
+          <p class="panel-update">ตรวจ RSS ล่าสุด <time datetime="2026-12-06T22:02:19+07:00">6 ธ.ค. 2026 22:02 น.</time> (เวลาไทย)</p><p class="panel-update">Claude สรุปจากบทความ <time datetime="2026-12-06T21:57:47+07:00">6 ธ.ค. 2026 21:57 น.</time> (เวลาไทย)</p><ul class="news-list"><li class="news-story">
+              <div class="news-meta">
+                <span>www.fool.com</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-06T17:52:02+07:00">6 ธ.ค. 2026 17:52 น.</time></span>
+              </div>
+              <a class="news-link" href="https://www.fool.com/investing/2026/12/06/anthropic-vs-alphabet-which-is-the-better-ai-stock-to-own-for-the-next-5-years/" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>Anthropic vs. Alphabet: Which Is the Better AI Stock to Own for the Next 5 Years?</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <ul class="news-points"><li>บทความวิเคราะห์เปรียบเทียบหุ้น Anthropic ซึ่งเพิ่งเข้าจดทะเบียนซื้อขายหลังการ IPO เมื่อวันที่ 19 พฤศจิกายน โดยเปิดซื้อขายที่ 111.50 ดอลลาร์และอยู่ที่ราว 106 ดอลลาร์ในเวลาที่เขียน</li><li>Anthropic มีรายได้ 17 พันล้านดอลลาร์ในไตรมาส 3 ปี 2026 ซึ่งมากกว่าไตรมาส 1 และ 2 รวมกัน และขาดทุนจากการดำเนินงาน 1.26 พันล้านดอลลาร์ในเก้าเดือนแรกของปี</li><li>Anthropic มีภาระผูกพันค่าใช้จ่ายด้านการประมวลผลและโครงสร้างพื้นฐานรวม 900.9 พันล้านดอลลาร์ถึงปี 2045 โดยคาดว่าจะใช้ไปประมาณ 451.6 พันล้านดอลลาร์ก่อนสิ้นปี 2030</li><li>ผู้เขียนชอบหุ้น Alphabet มากกว่าในระยะห้าปี เพราะ Alphabet ทำกำไรและถือหุ้น Anthropic ราว 10% อยู่แล้ว จึงได้ประโยชน์จากความสำเร็จของ Anthropic โดยไม่ต้องรับความเสี่ยงโดยตรง</li></ul>
+              <div class="news-keyword-group">
+                <strong>คีย์เวิร์ด</strong>
+                <ul class="news-keywords"><li>Anthropic</li><li>Alphabet</li><li>หุ้น AI</li><li>การ IPO</li></ul>
+              </div>
+            </li>
+<li class="news-story">
+              <div class="news-meta">
+                <span>Yahoo Finance</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-06T07:45:10+07:00">6 ธ.ค. 2026 07:45 น.</time></span>
+              </div>
+              <a class="news-link" href="https://finance.yahoo.com/energy/articles/constellation-google-deal-large-first-004510213.html" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>Constellation’s Google Deal Is Large. The First Added Power Is Still Years Away</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <ul class="news-points"><li>Constellation Energy ถูกจัดอันดับที่ 6 ในรายการหุ้นสาธารณูปโภคที่กองทุนป้องกันความเสี่ยง (hedge fund) ถือมากที่สุด โดยมีกองทุน 64 แห่งถือครอง ณ วันที่ 30 กันยายน 2026 จากฐานข้อมูลของ Insider Monkey ที่มี 994 กองทุน</li><li>บริษัทประกาศสัญญา 20 ปีกับ Google ในเดือนตุลาคม รองรับการลงทุน 4.3 พันล้านดอลลาร์และกำลังการผลิตนิวเคลียร์เพิ่มอีก 890 เมกะวัตต์ จาก 11 ยูนิต โดยคาดว่าจะเริ่มมีกำลังการผลิตส่วนแรกในปี 2028</li><li>กำไรจากการดำเนินงานที่ปรับปรุงแล้วไตรมาสที่สามอยู่ที่ 5.06 ดอลลาร์ต่อหุ้น เทียบกับ 3.04 ดอลลาร์ปีก่อน โดยการเปรียบเทียบรวมผลของ Calpine หลังการเข้าซื้อกิจการในเดือนมกราคม และบริษัทปรับประมาณการปี 2026 เป็น 12.50 ถึง 12.80 ดอลลาร์ต่อหุ้น</li><li>บทความระบุว่าหุ้น CEG ลดลง 25.4% นับตั้งแต่ต้นปีถึงวันที่ 3 ธันวาคม และจำนวนกองทุนที่ถือหุ้นลดลงจาก 73 เป็น 64 แห่งในไตรมาสที่สาม ผู้เขียนระบุความเสี่ยงและศักยภาพ พร้อมเปรียบเทียบว่าหุ้น AI บางตัวอาจให้โอกาสเติบโตมากกว่า</li></ul>
+              <div class="news-keyword-group">
+                <strong>คีย์เวิร์ด</strong>
+                <ul class="news-keywords"><li>Constellation Energy</li><li>Google</li><li>พลังงานนิวเคลียร์</li><li>กองทุนป้องกันความเสี่ยง</li></ul>
+              </div>
+            </li></ul><details class="details" open>
+          <summary>
+            <span class="show-details">ดูข่าวเพิ่ม</span>
+            <span class="hide-details">ย่อรายการข่าว</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <ul class="news-list"><li class="news-story">
+              <div class="news-meta">
+                <span>Google · The Keyword</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-04T01:00:00+07:00">4 ธ.ค. 2026 01:00 น.</time></span>
+              </div>
+              <a class="news-link" href="https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>Introducing mid-conversation instructions in the Gemini API</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <ul class="news-points"><li>Gemini API เปิดให้ใช้งานในรูปแบบ preview ฟีเจอร์ที่ทำให้นักพัฒนาอัปเดตคำสั่งระบบหรือเครื่องมือกลางบทสนทนาได้โดยไม่ทำให้แคชของพรอมต์เสียไป</li><li>ฟีเจอร์นี้ใช้ขั้นตอน system_input ที่แทรกก่อน user_input ในแต่ละเทิร์น และมีน้ำหนักเท่ากับคำสั่งระบบระดับบนสุด โดยคำสั่งใหม่จะมีผลเหนือข้อความผู้ใช้ และเมื่อขัดแย้งกับคำสั่งเก่า โมเดลจะยึดคำสั่งที่ใหม่กว่า</li><li>ระบบรองรับการเพิ่มหรือลบฟังก์ชันเครื่องมือผ่านฟิลด์ added_tools และ removed_tools ขณะที่รายการเครื่องมือระดับบนสุดควรคงเดิม และยังไม่รองรับเครื่องมือจากเซิร์ฟเวอร์ MCP</li><li>ผู้พัฒนาต้องยืนยันสิทธิ์การเรียกฟังก์ชันที่ฝั่งแบ็กเอนด์ก่อนดำเนินการ และไม่ควรใส่เนื้อหาจากภายนอกหรือจากผู้ใช้ที่ไม่น่าเชื่อถือเข้าไปใน system_input ไม่มีค่าธรรมเนียมเพิ่มเติม โดยโทเคนถูกคิดตามอัตราอินพุตมาตรฐาน</li></ul>
+              <div class="news-keyword-group">
+                <strong>คีย์เวิร์ด</strong>
+                <ul class="news-keywords"><li>Gemini API</li><li>system_input</li><li>prompt cache</li><li>Interactions API</li></ul>
+              </div>
+            </li>
+<li class="news-story">
+              <div class="news-meta">
+                <span>Google · The Keyword</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-04T00:00:00+07:00">4 ธ.ค. 2026 00:00 น.</time></span>
+              </div>
+              <a class="news-link" href="https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-november-2026/" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>The latest AI news we announced in November 2026</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <ul class="news-points"><li>Google ประกาศเปิดตัวโมเดล Gemini 4 สามรุ่นได้แก่ Neon, Carbon และ Hydrogen โดย Neon มีหน้าต่างบริบท 1 ล้านโทเคนและเน้นการทำงานให้เสร็จเร็ว ส่วน Carbon เป็นรุ่นที่ทรงพลังที่สุดสำหรับงานระยะยาว</li><li>Gemini 4 Hydrogen ถูกนำไปใช้ในการค้นหาของ Google ทั่วโลก และในฟีเจอร์ Tasks ของ Gemini ที่เปิดให้ใช้ฟรีในหลายประเทศ รวมถึงสหรัฐฯ ญี่ปุ่น เกาหลี แคนาดา ออสเตรเลีย และอินเดีย</li><li>Google เปิดตัว Genie 4 สำหรับสร้างโลกเสมือนแบบเรียลไทม์ให้ผู้ใช้ Google AI Ultra ที่มีสิทธิ์ และ Gemini Omni 1.2 Flash ที่สร้างวิดีโอยาว 15 วินาทีได้ในราคาต่ำลง 30%</li><li>แว่นตาอัจฉริยะที่ออกแบบร่วมกับ Gentle Monster และ Warby Parker เปิดให้สั่งจองล่วงหน้าก่อนวางจำหน่าย 10 ธันวาคม มีกล้อง 12 ล้านพิกเซลและแบตเตอรี่สูงสุดเก้าชั่วโมง พร้อมมาตรการความเป็นส่วนตัว เช่น ไฟ LED แสดงการทำงานและการเบลอใบหน้าอัตโนมัติ</li></ul>
+              <div class="news-keyword-group">
+                <strong>คีย์เวิร์ด</strong>
+                <ul class="news-keywords"><li>Gemini 4</li><li>Google</li><li>โมเดล AI</li><li>แว่นตาอัจฉริยะ</li></ul>
+              </div>
+            </li>
+<li class="news-story">
+              <div class="news-meta">
+                <span>Google · The Keyword</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-03T21:00:00+07:00">3 ธ.ค. 2026 21:00 น.</time></span>
+              </div>
+              <a class="news-link" href="https://blog.google/innovation-and-ai/products/gemini-app/holiday-trends-tips-prompts-2026/" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>3 Gemini holiday trends — and prompts to try</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <ul class="news-points"><li>จากข้อมูลรวมที่ไม่ระบุตัวตนของแอป Gemini ในเดือนที่ผ่านมา ผู้ใช้ในสหรัฐฯ ถามเรื่องการหาของขวัญ การวางแผนการเดินทาง และการหาวัตถุดิบทดแทนในการทำอาหารช่วงเทศกาล</li><li>ในด้านของขวัญ ผู้ใช้ถามเรื่องของขวัญให้แม่มากกว่าพ่อ และบทความระบุว่ามีคำถามเกี่ยวกับช่วงงบประมาณการใช้จ่ายด้วย</li><li>ในด้านการเดินทาง ผู้เดินทางใช้ Gemini ช่วยวางแผนเส้นทาง จุดแวะพัก และจัดการทริปช่วงเทศกาล แต่บทความไม่ได้ระบุตัวเลขเฉพาะเจาะจงในข้อความที่ให้มา</li><li>ในช่วงสัปดาห์ขอบคุณพระเจ้า (22–27 พฤศจิกายน) คำถามเรื่องการหาวัตถุดิบทดแทนเป็นประเด็นที่ผู้ทำอาหารถามบ่อย และบทความแนะนำพรอมต์ให้ลองใช้เองในแอป Gemini</li></ul>
+              <div class="news-keyword-group">
+                <strong>คีย์เวิร์ด</strong>
+                <ul class="news-keywords"><li>Gemini</li><li>ช่วงเทศกาล</li><li>ของขวัญ</li><li>การเดินทาง</li></ul>
+              </div>
+            </li></ul>
+        </details><details class="details">
+          <summary>
+            <span class="show-details">ดูข่าวที่ยังไม่มีสรุป</span>
+            <span class="hide-details">ย่อรายการข่าวที่ยังไม่มีสรุป</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <ul class="news-list"><li class="news-story">
+              <div class="news-meta">
+                <span>www.thestreet.com</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-06T09:03:00+07:00">6 ธ.ค. 2026 09:03 น.</time></span>
+              </div>
+              <a class="news-link" href="https://www.thestreet.com/technology/apple-google-and-microsoft-issue-a-rare-warning-on-encryption" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>Apple, Google and Microsoft issue a rare warning on encryption</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <p class="news-article-notice">อ่านเนื้อหาจากต้นทางไม่ได้</p>
+            </li></ul>
+        </details>
+        </div>
+        
+      </div>
+<div class="topic-panel tone-earnings" id="panel-GOOGL-earnings" data-topic-panel aria-labelledby="panel-GOOGL-earnings-title">
+        <div class="panel-body">
+          <div class="panel-heading">
+            <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#icon-earnings"></use></svg></span>
+            <div>
+              <p class="panel-topic">การเติบโตของกำไร</p>
+              <h4 id="panel-GOOGL-earnings-title">กำไรสุทธิรายไตรมาส</h4>
+            </div>
+          </div>
+          <p class="panel-period">งวด 1 ก.ค. 2026 ถึง 30 ก.ย. 2026</p>
+          <p class="panel-summary">กำไรสุทธิตามมาตรฐาน US GAAP จากงบกำไรขาดทุนรวมของบริษัท</p>
+          <dl class="metrics"><div class="metric">
+          <dt>กำไรสุทธิ US GAAP</dt>
+          <dd><strong>26,468</strong><span>ล้านดอลลาร์สหรัฐ</span></dd>
+        </div>
+<div class="metric">
+          <dt>เปลี่ยนแปลงจากงวดเดียวกันปีก่อน</dt>
+          <dd><strong>-24.3%</strong><span></span></dd>
+        </div></dl><details class="details">
+          <summary>
+            <span class="show-details">ดูรายละเอียด</span>
+            <span class="hide-details">ย่อรายละเอียด</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <p>งวดเดียวกันของปีก่อน (1 ก.ค. 2025 ถึง 30 ก.ย. 2025) มีกำไรสุทธิ 34,979 ล้านดอลลาร์สหรัฐ คำนวณอัตราเปลี่ยนแปลงจากกำไรสุทธิของทั้งสองงวดในแบบยื่นฉบับเดียวกัน</p>
+        </details><p class="panel-update">ตรวจ SEC ล่าสุด <time datetime="2026-12-06T22:02:19+07:00">6 ธ.ค. 2026 22:02 น.</time> (เวลาไทย)</p>
+        </div>
+        <div class="panel-meta">
+        <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><span>ยื่นงบ <time datetime="2026-10-29">29 ต.ค. 2026</time></span></span>
+        <a class="source-link" href="https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/0001652044-26-000084-index.htm" target="_blank" rel="noopener noreferrer">
+          <span>SEC EDGAR · แบบ 10-Q</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+        </a>
+      </div>
+      </div></div>
+          </div>
+        </section>
+      </article>
+<article class="stock" id="stock-AMZN" data-stock data-initial-topic="news" aria-labelledby="stock-title-AMZN">
+        <header class="hero">
+          <div class="hero-copy">
+            <span class="ticker"><svg class="icon" aria-hidden="true"><use href="#icon-chip"></use></svg>AMZN</span>
+            <h2 class="stock-title" id="stock-title-AMZN">Amazon</h2>
+            <p>สรุปข่าวหุ้นและงบการเงินภาษาไทย</p>
+            <a class="hero-link" href="#topics-AMZN">ดูสรุปหุ้น <svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg></a>
+          </div>
+          <svg class="hero-art" viewBox="0 0 600 360" aria-hidden="true">
+            <use href="#stock-lens"></use>
+            <use href="#mascot-parcel" x="101" y="47" width="395" height="263"></use>
+          </svg>
+        </header>
+
+        <section class="topic-board" id="topics-AMZN" aria-labelledby="topics-title-AMZN">
+          <div class="board-heading">
+            <h3 id="topics-title-AMZN">เลือกหัวข้อ</h3>
+            <div class="gallery-controls" data-gallery-controls hidden>
+              <button type="button" data-topic-step="-1" aria-label="หัวข้อก่อนหน้า"><svg class="icon" aria-hidden="true"><use href="#icon-left"></use></svg></button>
+              <button type="button" data-topic-step="1" aria-label="หัวข้อถัดไป"><svg class="icon" aria-hidden="true"><use href="#icon-right"></use></svg></button>
+            </div>
+            <span class="sr-only" role="status" data-topic-status></span>
+          </div>
+          <div class="topic-workspace">
+            <div class="topic-gallery" data-topic-gallery aria-labelledby="topics-title-AMZN"><a class="topic-choice tone-capex" id="tab-AMZN-capex"
+              href="#panel-AMZN-capex" data-topic-choice aria-label="CapEx / การลงทุน">
+            <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#icon-capex"></use></svg></span>
+            <span class="choice-text"><strong>CapEx / การลงทุน</strong><small>เงินลงทุนในสินทรัพย์</small></span>
+            <span class="choice-arrow"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg></span>
+          </a>
+<a class="topic-choice tone-value" id="tab-AMZN-value"
+              href="#panel-AMZN-value" data-topic-choice aria-label="Fair Value">
+            <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#icon-value"></use></svg></span>
+            <span class="choice-text"><strong>Fair Value</strong><small>Bear / Base / Bull</small></span>
+            <span class="choice-arrow"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg></span>
+          </a>
+<a class="topic-choice tone-news" id="tab-AMZN-news"
+              href="#panel-AMZN-news" data-topic-choice aria-label="ข่าวลงทุน">
+            <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#icon-news"></use></svg></span>
+            <span class="choice-text"><strong>ข่าวลงทุน</strong><small>ข่าวล่าสุดจาก RSS</small></span>
+            <span class="choice-arrow"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg></span>
+          </a>
+<a class="topic-choice tone-earnings" id="tab-AMZN-earnings"
+              href="#panel-AMZN-earnings" data-topic-choice aria-label="การเติบโตของกำไร">
+            <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#icon-earnings"></use></svg></span>
+            <span class="choice-text"><strong>การเติบโตของกำไร</strong><small>เทียบผลประกอบการ</small></span>
+            <span class="choice-arrow"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg></span>
+          </a></div>
+            <div class="topic-panels"><div class="topic-panel tone-capex" id="panel-AMZN-capex" data-topic-panel aria-labelledby="panel-AMZN-capex-title">
+        <div class="panel-body">
+          <div class="panel-heading">
+            <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#icon-capex"></use></svg></span>
+            <div>
+              <p class="panel-topic">CapEx / การลงทุน</p>
+              <h4 id="panel-AMZN-capex-title">เงินสดที่จ่ายเพื่อลงทุนในสินทรัพย์</h4>
+            </div>
+          </div>
+          <p class="panel-period">งวด 1 ม.ค. 2026 ถึง 30 ก.ย. 2026</p>
+          <p class="panel-summary">ยอดจ่ายสะสมตั้งแต่ต้นปีบัญชีสำหรับที่ดิน อาคาร และอุปกรณ์ ตามงบกระแสเงินสดรวม</p>
+          <dl class="metrics"><div class="metric">
+          <dt>เงินสดจ่ายสะสม</dt>
+          <dd><strong>175,670</strong><span>ล้านดอลลาร์สหรัฐ</span></dd>
+        </div></dl><details class="details">
+          <summary>
+            <span class="show-details">ดูรายละเอียด</span>
+            <span class="hide-details">ย่อรายละเอียด</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <p>งวดสะสมเดียวกันของปีก่อน (1 ม.ค. 2025 ถึง 30 ก.ย. 2025) อยู่ที่ 92,297 ล้านดอลลาร์สหรัฐ</p>
+        </details><p class="panel-update">ตรวจ SEC ล่าสุด <time datetime="2026-12-06T22:02:24+07:00">6 ธ.ค. 2026 22:02 น.</time> (เวลาไทย)</p>
+        </div>
+        <div class="panel-meta">
+        <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><span>ยื่นงบ <time datetime="2026-10-30">30 ต.ค. 2026</time></span></span>
+        <a class="source-link" href="https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm" target="_blank" rel="noopener noreferrer">
+          <span>SEC EDGAR · แบบ 10-Q</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+        </a>
+      </div>
+      </div>
+<div class="topic-panel tone-value" id="panel-AMZN-value" data-topic-panel aria-labelledby="panel-AMZN-value-title">
+        <div class="panel-body">
+          <div class="panel-heading">
+            <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#icon-value"></use></svg></span>
+            <div>
+              <p class="panel-topic">Fair Value</p>
+              <h4 id="panel-AMZN-value-title">รอสมมติฐานสำหรับประเมินมูลค่า</h4>
+            </div>
+          </div>
+          
+          <p class="panel-summary">เปิดดูงบล่าสุดที่ใช้อ้างอิงได้ด้านล่าง ค่าประเมินจะแสดงเมื่อมีสูตรและสมมติฐานที่ตรวจสอบได้</p>
+          <dl class="metrics"><div class="metric">
+          <dt>Bear</dt>
+          <dd><strong>—</strong><span>กรณีระมัดระวัง</span></dd>
+        </div>
+<div class="metric">
+          <dt>Base</dt>
+          <dd><strong>—</strong><span>กรณีฐาน</span></dd>
+        </div>
+<div class="metric">
+          <dt>Bull</dt>
+          <dd><strong>—</strong><span>กรณีเติบโตสูง</span></dd>
+        </div></dl><details class="details">
+          <summary>
+            <span class="show-details">ดูรายละเอียด</span>
+            <span class="hide-details">ย่อรายละเอียด</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <p>เมื่อมีค่าประเมิน การ์ดนี้จะแสดงสูตร สมมติฐาน และที่มาของตัวเลขแต่ละกรณี</p>
+        </details><p class="panel-update">ตรวจ SEC ล่าสุด <time datetime="2026-12-06T22:02:24+07:00">6 ธ.ค. 2026 22:02 น.</time> (เวลาไทย)</p>
+        </div>
+        <div class="panel-meta">
+        <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><span>ยื่นงบ <time datetime="2026-10-30">30 ต.ค. 2026</time></span></span>
+        <a class="source-link" href="https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm" target="_blank" rel="noopener noreferrer">
+          <span>SEC EDGAR · แบบ 10-Q</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+        </a>
+      </div>
+      </div>
+<div class="topic-panel tone-news" id="panel-AMZN-news" data-topic-panel aria-labelledby="panel-AMZN-news-title">
+        <div class="panel-body">
+          <div class="panel-heading">
+            <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#icon-news"></use></svg></span>
+            <div>
+              <p class="panel-topic">ข่าวลงทุน</p>
+              <h4 id="panel-AMZN-news-title">ข่าว AMZN ล่าสุด</h4>
+            </div>
+          </div>
+          
+          <p class="panel-summary">สรุปจากเนื้อหาบทความต้นทาง พร้อมประเด็นสำคัญและคีย์เวิร์ดของแต่ละข่าว</p>
+          <p class="panel-update">ตรวจ RSS ล่าสุด <time datetime="2026-12-06T22:02:24+07:00">6 ธ.ค. 2026 22:02 น.</time> (เวลาไทย)</p><p class="panel-update">Claude สรุปจากบทความ <time datetime="2026-12-06T22:03:00+07:00">6 ธ.ค. 2026 22:03 น.</time> (เวลาไทย)</p><ul class="news-list"><li class="news-story">
+              <div class="news-meta">
+                <span>www.fool.com</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-06T17:25:02+07:00">6 ธ.ค. 2026 17:25 น.</time></span>
+              </div>
+              <a class="news-link" href="https://www.fool.com/investing/2026/12/06/ula-and-blue-origin-grounded-can-europe-save-amazon-leo-satellite-plans/" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>With ULA and Blue Origin Grounded, Can Europe Save Amazon&#x27;s LEO Satellite Plans?</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <ul class="news-points"><li>ไตรมาสนี้ จรวด Vulcan Centaur ของ ULA ล้มเหลวในการส่งดาวเทียม Amazon Leo 40 ดวงขึ้นวงโคจร ทำให้ดาวเทียมทั้งหมดถูกทำลาย</li><li>เที่ยวบิน Ariane 6 ของ Arianespace เมื่อวันที่ 25 พ.ย. ส่งดาวเทียม Amazon Leo 36 ดวงสำเร็จ ถือเป็นการปล่อยครั้งที่ 10 ที่ไม่มีความล้มเหลว</li><li>Amazon มีดาวเทียมอยู่ในวงโคจรราว 400 ดวงและต้องการทั้งหมด 3,232 ดวงภายในกำหนดวันที่ 30 ก.ค. 2029 ตามที่บทความระบุ</li><li>บทความชี้ว่า Ariane ปล่อยจรวดเพียง 5 ครั้งในรอบ 11 เดือน ส่วน Blue Origin ยังไม่สามารถส่งสัมภาระขึ้นวงโคจรได้ในปี 2026 ซึ่งเป็นความท้าทายต่อแผนของ Amazon</li></ul>
+              <div class="news-keyword-group">
+                <strong>คีย์เวิร์ด</strong>
+                <ul class="news-keywords"><li>ดาวเทียม Amazon Leo</li><li>ULA Vulcan</li><li>Ariane 6</li><li>Starlink</li></ul>
+              </div>
+            </li>
+<li class="news-story">
+              <div class="news-meta">
+                <span>www.fool.com</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-06T06:40:01+07:00">6 ธ.ค. 2026 06:40 น.</time></span>
+              </div>
+              <a class="news-link" href="https://www.fool.com/investing/2026/12/05/amazon-just-launched-a-frontier-ai-model-that-runs-entirely-on-its-own-chips-here-s-what-that-means-for-nvidia-investors/" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>Amazon Just Launched a Frontier AI Model That Runs Entirely on Its Own Chips. Here&#x27;s What That Means For Nvidia Investors.</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <ul class="news-points"><li>Amazon ได้เปิดตัว Ergo โมเดล AI แบบ open-weight ที่เน้นงานเขียนโค้ด ซึ่งรันบนชิป Trainium3 ของ Amazon เองโดยไม่ต้องใช้ GPU ของ Nvidia</li><li>โมเดลนี้เปิดให้ดาวน์โหลดหรือใช้ผ่าน Amazon Bedrock และบริษัทระบุว่ารันได้มากกว่า 400 output tokens ต่อวินาที ขณะที่ราคาอยู่ที่ 3 ดอลลาร์ต่อ 1 ล้าน output tokens เทียบกับ Anthropic ที่ประมาณ 20 ดอลลาร์</li><li>ผู้เขียนมองว่าไม่ได้กระทบ Nvidia โดยตรงในทันที แต่เป็นสัญญาณว่าผู้ให้บริการคลาวด์รายใหญ่กำลังพยายามผลิตชิปและโมเดลเองมากขึ้น ผลการทดสอบภายในของ Amazon ระบุว่า Ergo ยังตามหลัง Claude Opus 5.5 อยู่ในบางงาน แม้จะแซงโมเดลแบบ open-weight อื่นได้</li><li>ผลการทดสอบภายในที่ Amazon อ้างถึงยังไม่มีการยืนยันจากหน่วยงานอิสระ และยังไม่ทราบว่าลูกค้าจริงจะยอมรับโมเดลนี้มากเพียงใดเมื่อเทียบกับโมเดลปิดของคู่แข่ง</li></ul>
+              <div class="news-keyword-group">
+                <strong>คีย์เวิร์ด</strong>
+                <ul class="news-keywords"><li>Amazon</li><li>Ergo</li><li>Nvidia</li><li>Trainium3</li></ul>
+              </div>
+            </li></ul><details class="details" open>
+          <summary>
+            <span class="show-details">ดูข่าวเพิ่ม</span>
+            <span class="hide-details">ย่อรายการข่าว</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <ul class="news-list"><li class="news-story">
+              <div class="news-meta">
+                <span>AWS News Blog</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-02T00:52:24+07:00">2 ธ.ค. 2026 00:52 น.</time></span>
+              </div>
+              <a class="news-link" href="https://aws.amazon.com/blogs/aws/aws-builds-for-more-ambitious-agents/" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>AWS builds for more ambitious agents</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <ul class="news-points"><li>AWS ประกาศ Amazon Ergo โมเดล open-weight ใหม่บน Amazon Bedrock และ AWS Greenlight บริการที่ช่วยกำหนดและบังคับใช้ขอบเขตการทำงานของ agent</li><li>AWS ระบุว่า Ergo เร็วกว่า Opus 5.5 ประมาณ 3.5 เท่าในงานที่ทดสอบ โดยมีต้นทุนประมาณหนึ่งในสิบ ส่วน Greenlight ใช้ automated reasoning แปลงนโยบายเป็นกฎที่ตรวจสอบได้ และยังอยู่ในสถานะ preview</li><li>ตัวเลขการเปรียบเทียบเป็นผลการทดสอบภายในของ AWS บนชุดข้อมูลที่ไม่ได้ใช้ในการฝึกโมเดล แต่ยังไม่มีการเผยแพร่ข้อมูลเชิงลึกให้ตรวจสอบเป็นอิสระ ส่วน Cox Automotive รายงานว่าทีมของตนนำ agent ขึ้นใช้งานจริง 17 รายการภายในหนึ่งปี</li><li>Turbo mode ของ Ergo ที่ทำความเร็วได้ 2,200 tokens ต่อวินาทียังอยู่ในช่วงทดลองจำกัด และราคายังไม่ประกาศ ทำให้ยังไม่ทราบต้นทุนจริงของโหมดนี้</li></ul>
+              <div class="news-keyword-group">
+                <strong>คีย์เวิร์ด</strong>
+                <ul class="news-keywords"><li>Amazon Ergo</li><li>AWS Greenlight</li><li>Amazon Bedrock</li><li>Trainium3SR</li></ul>
+              </div>
+            </li>
+<li class="news-story">
+              <div class="news-meta">
+                <span>AWS News Blog</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-01T23:32:44+07:00">1 ธ.ค. 2026 23:32 น.</time></span>
+              </div>
+              <a class="news-link" href="https://aws.amazon.com/blogs/aws/aws-is-making-a-higher-standard-of-security-possible/" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>AWS is making a higher standard of security possible</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <ul class="news-points"><li>AWS ประกาศขยายบริการด้านความปลอดภัยที่ทำงานอัตโนมัติ เช่น AWS Continuum ซึ่งช่วยค้นหา ตรวจสอบ และแก้ไขความเสี่ยงด้านความปลอดภัยตลอดวงจรการพัฒนาซอฟต์แวร์</li><li>บริการที่เปิดตัวหรือขยายรวมถึง Continuum สำหรับ software supply chain ที่ตรวจการติดตั้งแพ็กเกจและบล็อกแพ็กเกจอันตราย, AWS Assurance สำหรับรวบรวมหลักฐานการปฏิบัติตามกฎระเบียบ และ AWS WAF AI Security สำหรับป้องกัน endpoint ของ AI</li><li>AWS ระบุว่า AWS ตรวจ network flows วันละมากกว่า 400 ล้านล้านรายการ และ Amazon ได้ส่งรายงานแพ็กเกจอันตรายกว่า 195,000 รายการให้ฐานข้อมูลของ OpenSSF ซึ่งคิดเป็นมากกว่า 80% ของรายงานทั้งหมดในฐานข้อมูลนั้น</li><li>Continuum for threats ยังอยู่ในสถานะ gated preview และ Continuum for agents ก็เช่นกัน จึงยังไม่มีข้อมูลการใช้งานจริงในวงกว้างให้ประเมิน</li></ul>
+              <div class="news-keyword-group">
+                <strong>คีย์เวิร์ด</strong>
+                <ul class="news-keywords"><li>AWS Continuum</li><li>AWS Security Hub</li><li>AWS WAF</li><li>ความปลอดภัยของ AI agent</li></ul>
+              </div>
+            </li></ul>
+        </details><details class="details">
+          <summary>
+            <span class="show-details">ดูข่าวที่ยังไม่มีสรุป</span>
+            <span class="hide-details">ย่อรายการข่าวที่ยังไม่มีสรุป</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <ul class="news-list"><li class="news-story">
+              <div class="news-meta">
+                <span>www.tikr.com</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-06T20:51:00+07:00">6 ธ.ค. 2026 20:51 น.</time></span>
+              </div>
+              <a class="news-link" href="https://www.tikr.com/blog/jeff-bezos-sold-amazon-stock-on-the-day-of-its-2026-high-his-stake-has-lost-26-billion-since?ref=yahoofinance&amp;tlnk=yf-261206-vwcvm4gc" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>Jeff Bezos Sold Amazon Stock on the Day of Its 2026 High. His Stake Has Lost $26 Billion Since</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <p class="news-article-notice">อ่านเนื้อหาจากต้นทางไม่ได้</p>
+            </li>
+<li class="news-story">
+              <div class="news-meta">
+                <span>www.thestreet.com</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-06T09:37:00+07:00">6 ธ.ค. 2026 09:37 น.</time></span>
+              </div>
+              <a class="news-link" href="https://www.thestreet.com/investing/stocks/bank-of-america-amazon-stock-2027-outlook" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>Bank of America delivers a clear 2027 message on Amazon stock</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <p class="news-article-notice">อ่านเนื้อหาจากต้นทางไม่ได้</p>
+            </li>
+<li class="news-story">
+              <div class="news-meta">
+                <span>www.thestreet.com</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-06T00:03:00+07:00">6 ธ.ค. 2026 00:03 น.</time></span>
+              </div>
+              <a class="news-link" href="https://www.thestreet.com/retail/amazon-makes-returns-harder-for-customers" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>Amazon makes returns harder for customers</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <p class="news-article-notice">อ่านเนื้อหาจากต้นทางไม่ได้</p>
+            </li>
+<li class="news-story">
+              <div class="news-meta">
+                <span>AWS News Blog</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-02T23:31:02+07:00">2 ธ.ค. 2026 23:31 น.</time></span>
+              </div>
+              <a class="news-link" href="https://aws.amazon.com/blogs/aws/aws-helps-agents-do-more-with-your-data/" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>AWS helps agents do more with your data</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <p class="news-article-notice">อ่านบทความแล้ว · รอสรุปภาษาไทย</p>
+            </li></ul>
+        </details>
+        </div>
+        
+      </div>
+<div class="topic-panel tone-earnings" id="panel-AMZN-earnings" data-topic-panel aria-labelledby="panel-AMZN-earnings-title">
+        <div class="panel-body">
+          <div class="panel-heading">
+            <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#icon-earnings"></use></svg></span>
+            <div>
+              <p class="panel-topic">การเติบโตของกำไร</p>
+              <h4 id="panel-AMZN-earnings-title">กำไรสุทธิรายไตรมาส</h4>
+            </div>
+          </div>
+          <p class="panel-period">งวด 1 ก.ค. 2026 ถึง 30 ก.ย. 2026</p>
+          <p class="panel-summary">กำไรสุทธิตามมาตรฐาน US GAAP จากงบกำไรขาดทุนรวมของบริษัท</p>
+          <dl class="metrics"><div class="metric">
+          <dt>กำไรสุทธิ US GAAP</dt>
+          <dd><strong>20,685</strong><span>ล้านดอลลาร์สหรัฐ</span></dd>
+        </div>
+<div class="metric">
+          <dt>เปลี่ยนแปลงจากงวดเดียวกันปีก่อน</dt>
+          <dd><strong>-2.4%</strong><span></span></dd>
+        </div></dl><details class="details">
+          <summary>
+            <span class="show-details">ดูรายละเอียด</span>
+            <span class="hide-details">ย่อรายละเอียด</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <p>งวดเดียวกันของปีก่อน (1 ก.ค. 2025 ถึง 30 ก.ย. 2025) มีกำไรสุทธิ 21,187 ล้านดอลลาร์สหรัฐ คำนวณอัตราเปลี่ยนแปลงจากกำไรสุทธิของทั้งสองงวดในแบบยื่นฉบับเดียวกัน</p>
+        </details><p class="panel-update">ตรวจ SEC ล่าสุด <time datetime="2026-12-06T22:02:24+07:00">6 ธ.ค. 2026 22:02 น.</time> (เวลาไทย)</p>
+        </div>
+        <div class="panel-meta">
+        <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><span>ยื่นงบ <time datetime="2026-10-30">30 ต.ค. 2026</time></span></span>
+        <a class="source-link" href="https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm" target="_blank" rel="noopener noreferrer">
+          <span>SEC EDGAR · แบบ 10-Q</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+        </a>
+      </div>
+      </div></div>
+          </div>
+        </section>
+      </article>
+<article class="stock" id="stock-META" data-stock data-initial-topic="news" aria-labelledby="stock-title-META">
+        <header class="hero">
+          <div class="hero-copy">
+            <span class="ticker"><svg class="icon" aria-hidden="true"><use href="#icon-chip"></use></svg>META</span>
+            <h2 class="stock-title" id="stock-title-META">Meta Platforms</h2>
+            <p>สรุปข่าวหุ้นและงบการเงินภาษาไทย</p>
+            <a class="hero-link" href="#topics-META">ดูสรุปหุ้น <svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg></a>
+          </div>
+          <svg class="hero-art" viewBox="0 0 600 360" aria-hidden="true">
+            <use href="#stock-lens"></use>
+            <use href="#mascot-visor" x="101" y="47" width="395" height="263"></use>
+          </svg>
+        </header>
+
+        <section class="topic-board" id="topics-META" aria-labelledby="topics-title-META">
+          <div class="board-heading">
+            <h3 id="topics-title-META">เลือกหัวข้อ</h3>
+            <div class="gallery-controls" data-gallery-controls hidden>
+              <button type="button" data-topic-step="-1" aria-label="หัวข้อก่อนหน้า"><svg class="icon" aria-hidden="true"><use href="#icon-left"></use></svg></button>
+              <button type="button" data-topic-step="1" aria-label="หัวข้อถัดไป"><svg class="icon" aria-hidden="true"><use href="#icon-right"></use></svg></button>
+            </div>
+            <span class="sr-only" role="status" data-topic-status></span>
+          </div>
+          <div class="topic-workspace">
+            <div class="topic-gallery" data-topic-gallery aria-labelledby="topics-title-META"><a class="topic-choice tone-capex" id="tab-META-capex"
+              href="#panel-META-capex" data-topic-choice aria-label="CapEx / การลงทุน">
+            <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#icon-capex"></use></svg></span>
+            <span class="choice-text"><strong>CapEx / การลงทุน</strong><small>เงินลงทุนในสินทรัพย์</small></span>
+            <span class="choice-arrow"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg></span>
+          </a>
+<a class="topic-choice tone-value" id="tab-META-value"
+              href="#panel-META-value" data-topic-choice aria-label="Fair Value">
+            <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#icon-value"></use></svg></span>
+            <span class="choice-text"><strong>Fair Value</strong><small>Bear / Base / Bull</small></span>
+            <span class="choice-arrow"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg></span>
+          </a>
+<a class="topic-choice tone-news" id="tab-META-news"
+              href="#panel-META-news" data-topic-choice aria-label="ข่าวลงทุน">
+            <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#icon-news"></use></svg></span>
+            <span class="choice-text"><strong>ข่าวลงทุน</strong><small>ข่าวล่าสุดจาก RSS</small></span>
+            <span class="choice-arrow"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg></span>
+          </a>
+<a class="topic-choice tone-earnings" id="tab-META-earnings"
+              href="#panel-META-earnings" data-topic-choice aria-label="การเติบโตของกำไร">
+            <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#icon-earnings"></use></svg></span>
+            <span class="choice-text"><strong>การเติบโตของกำไร</strong><small>เทียบผลประกอบการ</small></span>
+            <span class="choice-arrow"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg></span>
+          </a></div>
+            <div class="topic-panels"><div class="topic-panel tone-capex" id="panel-META-capex" data-topic-panel aria-labelledby="panel-META-capex-title">
+        <div class="panel-body">
+          <div class="panel-heading">
+            <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#icon-capex"></use></svg></span>
+            <div>
+              <p class="panel-topic">CapEx / การลงทุน</p>
+              <h4 id="panel-META-capex-title">เงินสดที่จ่ายเพื่อลงทุนในสินทรัพย์</h4>
+            </div>
+          </div>
+          <p class="panel-period">งวด 1 ม.ค. 2026 ถึง 30 ก.ย. 2026</p>
+          <p class="panel-summary">ยอดจ่ายสะสมตั้งแต่ต้นปีบัญชีสำหรับที่ดิน อาคาร และอุปกรณ์ ตามงบกระแสเงินสดรวม</p>
+          <dl class="metrics"><div class="metric">
+          <dt>เงินสดจ่ายสะสม</dt>
+          <dd><strong>83,055</strong><span>ล้านดอลลาร์สหรัฐ</span></dd>
+        </div></dl><details class="details">
+          <summary>
+            <span class="show-details">ดูรายละเอียด</span>
+            <span class="hide-details">ย่อรายละเอียด</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <p>งวดสะสมเดียวกันของปีก่อน (1 ม.ค. 2025 ถึง 30 ก.ย. 2025) อยู่ที่ 48,308 ล้านดอลลาร์สหรัฐ</p>
+        </details><p class="panel-update">ตรวจ SEC ล่าสุด <time datetime="2026-12-06T22:03:02+07:00">6 ธ.ค. 2026 22:03 น.</time> (เวลาไทย)</p>
+        </div>
+        <div class="panel-meta">
+        <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><span>ยื่นงบ <time datetime="2026-10-22">22 ต.ค. 2026</time></span></span>
+        <a class="source-link" href="https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/0001628280-26-066773-index.htm" target="_blank" rel="noopener noreferrer">
+          <span>SEC EDGAR · แบบ 10-Q</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+        </a>
+      </div>
+      </div>
+<div class="topic-panel tone-value" id="panel-META-value" data-topic-panel aria-labelledby="panel-META-value-title">
+        <div class="panel-body">
+          <div class="panel-heading">
+            <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#icon-value"></use></svg></span>
+            <div>
+              <p class="panel-topic">Fair Value</p>
+              <h4 id="panel-META-value-title">รอสมมติฐานสำหรับประเมินมูลค่า</h4>
+            </div>
+          </div>
+          
+          <p class="panel-summary">เปิดดูงบล่าสุดที่ใช้อ้างอิงได้ด้านล่าง ค่าประเมินจะแสดงเมื่อมีสูตรและสมมติฐานที่ตรวจสอบได้</p>
+          <dl class="metrics"><div class="metric">
+          <dt>Bear</dt>
+          <dd><strong>—</strong><span>กรณีระมัดระวัง</span></dd>
+        </div>
+<div class="metric">
+          <dt>Base</dt>
+          <dd><strong>—</strong><span>กรณีฐาน</span></dd>
+        </div>
+<div class="metric">
+          <dt>Bull</dt>
+          <dd><strong>—</strong><span>กรณีเติบโตสูง</span></dd>
+        </div></dl><details class="details">
+          <summary>
+            <span class="show-details">ดูรายละเอียด</span>
+            <span class="hide-details">ย่อรายละเอียด</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <p>เมื่อมีค่าประเมิน การ์ดนี้จะแสดงสูตร สมมติฐาน และที่มาของตัวเลขแต่ละกรณี</p>
+        </details><p class="panel-update">ตรวจ SEC ล่าสุด <time datetime="2026-12-06T22:03:02+07:00">6 ธ.ค. 2026 22:03 น.</time> (เวลาไทย)</p>
+        </div>
+        <div class="panel-meta">
+        <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><span>ยื่นงบ <time datetime="2026-10-22">22 ต.ค. 2026</time></span></span>
+        <a class="source-link" href="https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/0001628280-26-066773-index.htm" target="_blank" rel="noopener noreferrer">
+          <span>SEC EDGAR · แบบ 10-Q</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+        </a>
+      </div>
+      </div>
+<div class="topic-panel tone-news" id="panel-META-news" data-topic-panel aria-labelledby="panel-META-news-title">
+        <div class="panel-body">
+          <div class="panel-heading">
+            <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#icon-news"></use></svg></span>
+            <div>
+              <p class="panel-topic">ข่าวลงทุน</p>
+              <h4 id="panel-META-news-title">ข่าว META ล่าสุด</h4>
+            </div>
+          </div>
+          
+          <p class="panel-summary">สรุปจากเนื้อหาบทความต้นทาง พร้อมประเด็นสำคัญและคีย์เวิร์ดของแต่ละข่าว</p>
+          <p class="panel-update">ตรวจ RSS ล่าสุด <time datetime="2026-12-06T22:03:02+07:00">6 ธ.ค. 2026 22:03 น.</time> (เวลาไทย)</p><p class="panel-update">Claude สรุปจากบทความ <time datetime="2026-12-06T21:52:19+07:00">6 ธ.ค. 2026 21:52 น.</time> (เวลาไทย)</p><ul class="news-list"><li class="news-story">
+              <div class="news-meta">
+                <span>Yahoo Finance</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-05T19:15:00+07:00">5 ธ.ค. 2026 19:15 น.</time></span>
+              </div>
+              <a class="news-link" href="https://finance.yahoo.com/technology/ai/articles/meta-muse-puts-britain-banks-121500921.html" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>Meta’s Muse Puts Britain’s Banks on the Offensive Over AI Agents</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <ul class="news-points"><li>Meta เปิดตัว Muse ผู้ช่วย AI ส่วนตัวในสหราชอาณาจักรเมื่อเดือนที่แล้ว โดยสามารถจัดการกล่องจดหมาย จองการเดินทาง และเปรียบเทียบราคาสินค้าได้</li><li>Muse ยังไม่สามารถเข้าถึงข้อมูลทางการเงินหรือบัญชีธนาคารของผู้ใช้ และ Meta ระบุว่ากำลังหารือกับหน่วยงานกำกับดูแลเพื่อเปิดฟีเจอร์นี้ให้สอดคล้องกับกฎหมายของสหราชอาณาจักร</li><li>David Postings ซีอีโอของ UK Finance กลุ่มล็อบบี้ภาคธนาคาร กล่าวในสุนทรพจน์ว่าแพลตฟอร์มควรรับผิดชอบร่วมกับธนาคารหากการฉ้อโกงเกิดขึ้นผ่านแพลตฟอร์มและมี AI เป็นตัวช่วยทำธุรกรรม</li><li>หน่วยงานกำกับดูแล FCA ยังไม่ได้ระบุชัดว่าบริษัทเทคโนโลยีจะต้องรับผิดหากเกิดความเสียหาย แต่ได้เสนอแนวปฏิบัติที่ดีและให้บริษัททดสอบเอเจนต์ AI ก่อนเปิดตัว โดยหัวหน้าฝ่ายนวัตกรรมของ FCA ระบุว่า Meta ปฏิเสธการทดสอบในแซนด์บ็อกซ์ของหน่วยงาน</li></ul>
+              <div class="news-keyword-group">
+                <strong>คีย์เวิร์ด</strong>
+                <ul class="news-keywords"><li>Meta Muse</li><li>AI Agent</li><li>ความรับผิดทางกฎหมาย</li><li>FCA สหราชอาณาจักร</li></ul>
+              </div>
+            </li>
+<li class="news-story">
+              <div class="news-meta">
+                <span>Yahoo Finance</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-05T17:20:55+07:00">5 ธ.ค. 2026 17:20 น.</time></span>
+              </div>
+              <a class="news-link" href="https://finance.yahoo.com/markets/stocks/articles/coreweave-crwv-lands-meta-backed-102055197.html" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>CoreWeave (CRWV) Lands Meta Backed Loan As Investors Ask If The Stock Is Already Priced In</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <ul class="news-points"><li>CoreWeave ได้รับสินเชื่อที่ค้ำประกันด้วยชิปและมีระดับการลงทุน (investment grade) มูลค่าราว 4.35 พันล้านดอลลาร์ ซึ่งผูกกับสัญญาของ Meta</li><li>ราคาหุ้นของ CoreWeave ปิดที่ 47.94 ดอลลาร์ ขณะที่บทความอ้างมูลค่าที่เป็นธรรมตามกรอบประเมินของ LunaRodas นักลงทุนในชุมชน Simply Wall St ที่ 37.84 ดอลลาร์ ซึ่งหมายถึงราคาหุ้นอยู่เหนือมูลค่าดังกล่าว</li><li>ผู้บริหารกล่าวว่าบริษัทไม่มีแผนออกหุ้นกู้ไม่มีหลักประกันระดับบริษัทแม่จนถึงปี 2027 และจะไม่ใช้ตลาดหุ้นกู้ไม่มีหลักประกันที่อัตราผลตอบแทนปัจจุบันในการระดมทุน</li><li>บริษัทยังขาดทุนสุทธิ 2.53 พันล้านดอลลาร์บนรายได้ 9.89 พันล้านดอลลาร์ และหุ้นปรับตัวลดลง 46.35% ในรอบ 90 วัน ผู้เขียนระบุว่าการพึ่งพาหนี้ที่ผูกกับสัญญาอาจท้าทายมุมมองว่าหุ้นมีราคาสูงเกินไป</li></ul>
+              <div class="news-keyword-group">
+                <strong>คีย์เวิร์ด</strong>
+                <ul class="news-keywords"><li>CoreWeave</li><li>สินเชื่อค้ำประกันด้วยชิป</li><li>Meta Platforms</li><li>การระดมทุนของ AI</li></ul>
+              </div>
+            </li></ul><details class="details">
+          <summary>
+            <span class="show-details">ดูข่าวที่ยังไม่มีสรุป</span>
+            <span class="hide-details">ย่อรายการข่าวที่ยังไม่มีสรุป</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <ul class="news-list"><li class="news-story">
+              <div class="news-meta">
+                <span>www.thestreet.com</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-06T06:17:00+07:00">6 ธ.ค. 2026 06:17 น.</time></span>
+              </div>
+              <a class="news-link" href="https://www.thestreet.com/technology/mark-zuckerberg-meta-give-wall-street-something-to-consider" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>Mark Zuckerberg, Meta give Wall Street something to consider</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <p class="news-article-notice">อ่านเนื้อหาจากต้นทางไม่ได้</p>
+            </li>
+<li class="news-story">
+              <div class="news-meta">
+                <span>www.tikr.com</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-05T05:39:27+07:00">5 ธ.ค. 2026 05:39 น.</time></span>
+              </div>
+              <a class="news-link" href="https://www.tikr.com/blog/mark-zuckerbergs-meta-stake-has-lost-52-billion-since-september-12-million-of-his-shares-are-pledged-as-collateral?ref=yahoofinance&amp;tlnk=yf-261205-j4qhrm57" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>Mark Zuckerberg’s Meta Stake Has Lost $52 Billion Since September. 12 Million of His Shares Are Pledged as Collateral</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <p class="news-article-notice">อ่านเนื้อหาจากต้นทางไม่ได้</p>
+            </li></ul>
+        </details>
+        </div>
+        
+      </div>
+<div class="topic-panel tone-earnings" id="panel-META-earnings" data-topic-panel aria-labelledby="panel-META-earnings-title">
+        <div class="panel-body">
+          <div class="panel-heading">
+            <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#icon-earnings"></use></svg></span>
+            <div>
+              <p class="panel-topic">การเติบโตของกำไร</p>
+              <h4 id="panel-META-earnings-title">กำไรสุทธิรายไตรมาส</h4>
+            </div>
+          </div>
+          <p class="panel-period">งวด 1 ก.ค. 2026 ถึง 30 ก.ย. 2026</p>
+          <p class="panel-summary">กำไรสุทธิตามมาตรฐาน US GAAP จากงบกำไรขาดทุนรวมของบริษัท</p>
+          <dl class="metrics"><div class="metric">
+          <dt>กำไรสุทธิ US GAAP</dt>
+          <dd><strong>9,860</strong><span>ล้านดอลลาร์สหรัฐ</span></dd>
+        </div>
+<div class="metric">
+          <dt>เปลี่ยนแปลงจากงวดเดียวกันปีก่อน</dt>
+          <dd><strong>+264.0%</strong><span></span></dd>
+        </div></dl><details class="details">
+          <summary>
+            <span class="show-details">ดูรายละเอียด</span>
+            <span class="hide-details">ย่อรายละเอียด</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <p>งวดเดียวกันของปีก่อน (1 ก.ค. 2025 ถึง 30 ก.ย. 2025) มีกำไรสุทธิ 2,709 ล้านดอลลาร์สหรัฐ คำนวณอัตราเปลี่ยนแปลงจากกำไรสุทธิของทั้งสองงวดในแบบยื่นฉบับเดียวกัน</p>
+        </details><p class="panel-update">ตรวจ SEC ล่าสุด <time datetime="2026-12-06T22:03:02+07:00">6 ธ.ค. 2026 22:03 น.</time> (เวลาไทย)</p>
+        </div>
+        <div class="panel-meta">
+        <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><span>ยื่นงบ <time datetime="2026-10-22">22 ต.ค. 2026</time></span></span>
+        <a class="source-link" href="https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/0001628280-26-066773-index.htm" target="_blank" rel="noopener noreferrer">
+          <span>SEC EDGAR · แบบ 10-Q</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+        </a>
+      </div>
+      </div></div>
+          </div>
+        </section>
+      </article>
+<article class="stock" id="stock-ASML" data-stock data-initial-topic="news" aria-labelledby="stock-title-ASML">
+        <header class="hero">
+          <div class="hero-copy">
+            <span class="ticker"><svg class="icon" aria-hidden="true"><use href="#icon-chip"></use></svg>ASML</span>
+            <h2 class="stock-title" id="stock-title-ASML">ASML Holding</h2>
+            <p>สรุปข่าวหุ้นและงบการเงินภาษาไทย</p>
+            <a class="hero-link" href="#topics-ASML">ดูสรุปหุ้น <svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg></a>
+          </div>
+          <svg class="hero-art" viewBox="0 0 600 360" aria-hidden="true">
+            <use href="#stock-lens"></use>
+            <use href="#mascot-wafer" x="101" y="47" width="395" height="263"></use>
+          </svg>
+        </header>
+
+        <section class="topic-board" id="topics-ASML" aria-labelledby="topics-title-ASML">
+          <div class="board-heading">
+            <h3 id="topics-title-ASML">เลือกหัวข้อ</h3>
+            <div class="gallery-controls" data-gallery-controls hidden>
+              <button type="button" data-topic-step="-1" aria-label="หัวข้อก่อนหน้า"><svg class="icon" aria-hidden="true"><use href="#icon-left"></use></svg></button>
+              <button type="button" data-topic-step="1" aria-label="หัวข้อถัดไป"><svg class="icon" aria-hidden="true"><use href="#icon-right"></use></svg></button>
+            </div>
+            <span class="sr-only" role="status" data-topic-status></span>
+          </div>
+          <div class="topic-workspace">
+            <div class="topic-gallery" data-topic-gallery aria-labelledby="topics-title-ASML"><a class="topic-choice tone-capex" id="tab-ASML-capex"
+              href="#panel-ASML-capex" data-topic-choice aria-label="CapEx / การลงทุน">
+            <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#icon-capex"></use></svg></span>
+            <span class="choice-text"><strong>CapEx / การลงทุน</strong><small>เงินลงทุนในสินทรัพย์</small></span>
+            <span class="choice-arrow"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg></span>
+          </a>
+<a class="topic-choice tone-value" id="tab-ASML-value"
+              href="#panel-ASML-value" data-topic-choice aria-label="Fair Value">
+            <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#icon-value"></use></svg></span>
+            <span class="choice-text"><strong>Fair Value</strong><small>Bear / Base / Bull</small></span>
+            <span class="choice-arrow"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg></span>
+          </a>
+<a class="topic-choice tone-news" id="tab-ASML-news"
+              href="#panel-ASML-news" data-topic-choice aria-label="ข่าวลงทุน">
+            <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#icon-news"></use></svg></span>
+            <span class="choice-text"><strong>ข่าวลงทุน</strong><small>ข่าวล่าสุดจาก RSS</small></span>
+            <span class="choice-arrow"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg></span>
+          </a>
+<a class="topic-choice tone-earnings" id="tab-ASML-earnings"
+              href="#panel-ASML-earnings" data-topic-choice aria-label="การเติบโตของกำไร">
+            <span class="choice-icon"><svg class="icon" aria-hidden="true"><use href="#icon-earnings"></use></svg></span>
+            <span class="choice-text"><strong>การเติบโตของกำไร</strong><small>เทียบผลประกอบการ</small></span>
+            <span class="choice-arrow"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg></span>
+          </a></div>
+            <div class="topic-panels"><div class="topic-panel tone-capex" id="panel-ASML-capex" data-topic-panel aria-labelledby="panel-ASML-capex-title">
+        <div class="panel-body">
+          <div class="panel-heading">
+            <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#icon-capex"></use></svg></span>
+            <div>
+              <p class="panel-topic">CapEx / การลงทุน</p>
+              <h4 id="panel-ASML-capex-title">เงินสดที่จ่ายเพื่อลงทุนในสินทรัพย์</h4>
+            </div>
+          </div>
+          <p class="panel-period">งวด 1 ม.ค. 2025 ถึง 31 ธ.ค. 2025</p>
+          <p class="panel-summary">ยอดจ่ายสะสมตั้งแต่ต้นปีบัญชีสำหรับที่ดิน อาคาร และอุปกรณ์ ตามงบกระแสเงินสดรวม</p>
+          <dl class="metrics"><div class="metric">
+          <dt>เงินสดจ่ายสะสม</dt>
+          <dd><strong>1,573.6</strong><span>ล้านยูโร</span></dd>
+        </div></dl><details class="details">
+          <summary>
+            <span class="show-details">ดูรายละเอียด</span>
+            <span class="hide-details">ย่อรายละเอียด</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <p>งวดสะสมเดียวกันของปีก่อน (1 ม.ค. 2024 ถึง 31 ธ.ค. 2024) อยู่ที่ 2,067.2 ล้านยูโร</p>
+        </details><p class="panel-update">ตรวจ SEC ล่าสุด <time datetime="2026-12-06T22:03:03+07:00">6 ธ.ค. 2026 22:03 น.</time> (เวลาไทย)</p>
+        </div>
+        <div class="panel-meta">
+        <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><span>ยื่นงบ <time datetime="2026-02-25">25 ก.พ. 2026</time></span></span>
+        <a class="source-link" href="https://www.sec.gov/Archives/edgar/data/937966/000162828026011378/0001628280-26-011378-index.htm" target="_blank" rel="noopener noreferrer">
+          <span>SEC EDGAR · แบบ 20-F</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+        </a>
+      </div>
+      </div>
+<div class="topic-panel tone-value" id="panel-ASML-value" data-topic-panel aria-labelledby="panel-ASML-value-title">
+        <div class="panel-body">
+          <div class="panel-heading">
+            <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#icon-value"></use></svg></span>
+            <div>
+              <p class="panel-topic">Fair Value</p>
+              <h4 id="panel-ASML-value-title">รอสมมติฐานสำหรับประเมินมูลค่า</h4>
+            </div>
+          </div>
+          
+          <p class="panel-summary">เปิดดูงบล่าสุดที่ใช้อ้างอิงได้ด้านล่าง ค่าประเมินจะแสดงเมื่อมีสูตรและสมมติฐานที่ตรวจสอบได้</p>
+          <dl class="metrics"><div class="metric">
+          <dt>Bear</dt>
+          <dd><strong>—</strong><span>กรณีระมัดระวัง</span></dd>
+        </div>
+<div class="metric">
+          <dt>Base</dt>
+          <dd><strong>—</strong><span>กรณีฐาน</span></dd>
+        </div>
+<div class="metric">
+          <dt>Bull</dt>
+          <dd><strong>—</strong><span>กรณีเติบโตสูง</span></dd>
+        </div></dl><details class="details">
+          <summary>
+            <span class="show-details">ดูรายละเอียด</span>
+            <span class="hide-details">ย่อรายละเอียด</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <p>เมื่อมีค่าประเมิน การ์ดนี้จะแสดงสูตร สมมติฐาน และที่มาของตัวเลขแต่ละกรณี</p>
+        </details><p class="panel-update">ตรวจ SEC ล่าสุด <time datetime="2026-12-06T22:03:03+07:00">6 ธ.ค. 2026 22:03 น.</time> (เวลาไทย)</p>
+        </div>
+        <div class="panel-meta">
+        <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><span>ยื่นงบ <time datetime="2026-02-25">25 ก.พ. 2026</time></span></span>
+        <a class="source-link" href="https://www.sec.gov/Archives/edgar/data/937966/000162828026011378/0001628280-26-011378-index.htm" target="_blank" rel="noopener noreferrer">
+          <span>SEC EDGAR · แบบ 20-F</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+        </a>
+      </div>
+      </div>
+<div class="topic-panel tone-news" id="panel-ASML-news" data-topic-panel aria-labelledby="panel-ASML-news-title">
+        <div class="panel-body">
+          <div class="panel-heading">
+            <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#icon-news"></use></svg></span>
+            <div>
+              <p class="panel-topic">ข่าวลงทุน</p>
+              <h4 id="panel-ASML-news-title">ข่าว ASML ล่าสุด</h4>
+            </div>
+          </div>
+          
+          <p class="panel-summary">สรุปจากเนื้อหาบทความต้นทาง พร้อมประเด็นสำคัญและคีย์เวิร์ดของแต่ละข่าว</p>
+          <p class="panel-update">ตรวจ RSS ล่าสุด <time datetime="2026-12-06T22:03:03+07:00">6 ธ.ค. 2026 22:03 น.</time> (เวลาไทย)</p><p class="panel-update">Claude สรุปจากบทความ <time datetime="2026-12-06T21:52:45+07:00">6 ธ.ค. 2026 21:52 น.</time> (เวลาไทย)</p><ul class="news-list"><li class="news-story">
+              <div class="news-meta">
+                <span>www.fool.com</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-05T08:02:31+07:00">5 ธ.ค. 2026 08:02 น.</time></span>
+              </div>
+              <a class="news-link" href="https://www.fool.com/investing/2026/12/04/asml-can-t-build-enough-machines-is-the-stock-still-worth-holding/" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>ASML Can&#x27;t Build Enough Machines. Is the Stock Still Worth Holding?</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <ul class="news-points"><li>ASML ยังเป็นผู้ผลิตเครื่อง EUV รายเดียวในโลกที่มีบทบาทสำคัญต่อการผลิตชิป AI ขั้นสูง แม้หุ้นจะลดลง 21% ในรอบหกเดือนถึงวันที่ 4 ธันวาคม 2026</li><li>บทความระบุว่าเครื่อง EUV มีชิ้นส่วนราว 100,000 ชิ้น หนัก 180 ตัน และการส่งมอบหลังสั่งซื้ออาจใช้เวลามากกว่าหนึ่งปี</li><li>ซีอีโอ Christophe Fouquet กล่าวว่าแผนการผลิตปี 2027 และ 2028 จะยังไม่สามารถตอบสนองความต้องการของลูกค้าได้เต็มที่</li><li>ผู้เขียนระบุว่าจะติดตามสัดส่วนยอดขายจากเครื่องเพิ่มเติม และจะดูแนวโน้มปี 2027 และกำลังการผลิตปี 2028 ในการประกาศผลประกอบการครั้งถัดไป</li></ul>
+              <div class="news-keyword-group">
+                <strong>คีย์เวิร์ด</strong>
+                <ul class="news-keywords"><li>ASML</li><li>เครื่อง EUV</li><li>กำลังการผลิต</li><li>ชิป AI</li></ul>
+              </div>
+            </li>
+<li class="news-story">
+              <div class="news-meta">
+                <span>Yahoo Finance</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-05T07:19:35+07:00">5 ธ.ค. 2026 07:19 น.</time></span>
+              </div>
+              <a class="news-link" href="https://finance.yahoo.com/technology/ai/articles/asml-holding-enxtam-asml-machine-001935739.html" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>ASML Holding (ENXTAM:ASML) Machine Delay Slows A Major Customer’s AI Chip Ramp</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <ul class="news-points"><li>การส่งมอบเครื่องจักรผลิตชิปของ ASML ให้ Terafab ซึ่งเป็นธุรกิจร่วมของ Tesla และ SpaceX ถูกเลื่อนออกไปในปลายปี 2026</li><li>Terafab รายงานว่าสายการทดสอบยังไม่พร้อม ทำให้การเพิ่มกำลังการผลิตชิป AI ช้าลง และกำลังพิจารณาทางเลือกสำรอง เช่น การร่วมผลิตกับพันธมิตรและการเจรจาอนุญาตสิทธิ์กับ Intel และ TSMC</li><li>บทความระบุว่าการเลื่อนนี้สะท้อนความเสี่ยงด้านการดำเนินงาน คือการแปลงกำลังการผลิตที่มีอยู่ให้เป็นยอดสั่งซื้อที่รับรู้จริงเมื่อโครงการของลูกค้าล่าช้า</li><li>ผู้เขียนระบุว่าการเลื่อนครั้งนี้ไม่ได้ท้าทายแนวโน้มความต้องการโครงสร้างพื้นฐาน AI โดยตรง แต่เป็นประเด็นที่ควรติดตามในการประกาศผลประกอบการ ได้แก่ ยอดค้างรับ ระยะเวลาส่งมอบเครื่อง EUV และการจัดสรรเครื่องปี 2027</li></ul>
+              <div class="news-keyword-group">
+                <strong>คีย์เวิร์ด</strong>
+                <ul class="news-keywords"><li>ASML</li><li>Terafab</li><li>เครื่องลิโธกราฟี</li><li>ความเสี่ยงการส่งมอบ</li></ul>
+              </div>
+            </li></ul><details class="details" open>
+          <summary>
+            <span class="show-details">ดูข่าวเพิ่ม</span>
+            <span class="hide-details">ย่อรายการข่าว</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <ul class="news-list"><li class="news-story">
+              <div class="news-meta">
+                <span>Yahoo Finance</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-05T04:45:02+07:00">5 ธ.ค. 2026 04:45 น.</time></span>
+              </div>
+              <a class="news-link" href="https://finance.yahoo.com/markets/stocks/articles/asml-asml-sees-more-significant-214502828.html" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>ASML (ASML) Sees a More Significant Dip Than Broader Market: Some Facts to Know</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <ul class="news-points"><li>หุ้น ASML ปิดที่ 1,323.35 ดอลลาร์ ลดลง 3.28% ในวันซื้อขายล่าสุด ซึ่งลดลงมากกว่าดัชนี S&amp;P 500 ที่ลดลง 1.47%</li><li>หุ้นเพิ่มขึ้น 0.85% ในรอบหนึ่งเดือนที่ผ่านมา ขณะที่กลุ่มเทคโนโลยีและคอมพิวเตอร์ลดลง 4.19%</li><li>คาดการณ์ EPS ไตรมาสถัดไปที่ 17.08 ดอลลาร์ เพิ่มขึ้น 99.77% จากปีก่อน และรายได้ประมาณ 16.68 พันล้านดอลลาร์ เพิ่มขึ้น 47.46%</li><li>ประมาณการทั้งปีของ Zacks อยู่ที่ EPS 46.34 ดอลลาร์และรายได้ 49.51 พันล้านดอลลาร์ ขณะที่ค่า Forward P/E อยู่ที่ 29.53 สูงกว่าค่าเฉลี่ยอุตสาหกรรมที่ 24.3 และ Zacks Rank อยู่ในระดับ #3 (Hold)</li></ul>
+              <div class="news-keyword-group">
+                <strong>คีย์เวิร์ด</strong>
+                <ul class="news-keywords"><li>ASML</li><li>ราคาหุ้น</li><li>ประมาณการกำไร</li><li>มูลค่าเทียบกำไร</li></ul>
+              </div>
+            </li>
+<li class="news-story">
+              <div class="news-meta">
+                <span>Yahoo Finance</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-05T02:01:24+07:00">5 ธ.ค. 2026 02:01 น.</time></span>
+              </div>
+              <a class="news-link" href="https://finance.yahoo.com/markets/stocks/articles/asml-stocks-fall-2-06-190124517.html" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>ASML Stocks Fall 2.06% as AI Selloff Tests Its Sold-Out 2027 Outlook</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <ul class="news-points"><li>หุ้น ASML ลดลง 2.06% มาอยู่ที่ 1,340 ดอลลาร์ในการซื้อขายช่วงเช้าวันศุกร์ หลังมีรายงานว่า OpenAI มีรายได้ต่ำกว่าเป้าหมายภายใน ซึ่งส่งผลให้หุ้นเทคโนโลยียุโรปปรับตัวลง</li><li>ผลประกอบการไตรมาสสามมียอดขายสุทธิสูงสุดที่ 11.7 พันล้าน อัตรากำไรขั้นต้น 57.5% และกำไรสุทธิ 5.0 พันล้าน โดยบริษัทคาดการณ์ยอดขายไตรมาสสี่อยู่ที่ 14.2 ถึง 15.2 พันล้าน</li><li>ผู้บริหารระบุว่าอุปทานที่วางแผนไว้สำหรับปี 2027 และ 2028 จะยังไม่เพียงพอต่อความต้องการ และมีลูกค้าบางรายต้องการสั่งซื้อสำหรับปี 2029 และ 2030</li><li>บทความระบุว่าหุ้นซื้อขายต่ำกว่ามูลค่า GF Value ที่ 1,415.30 ดอลลาร์ราว 5.3% และจะติดตามผลประกอบการไตรมาสสี่ว่ายอดขายจะอยู่ในช่วงที่คาดการณ์หรือไม่</li></ul>
+              <div class="news-keyword-group">
+                <strong>คีย์เวิร์ด</strong>
+                <ul class="news-keywords"><li>ASML</li><li>ผลประกอบการไตรมาสสาม</li><li>ความต้องการเกินอุปทาน</li><li>การคาดการณ์ยอดขาย</li></ul>
+              </div>
+            </li>
+<li class="news-story">
+              <div class="news-meta">
+                <span>Yahoo Finance</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-04T23:28:39+07:00">4 ธ.ค. 2026 23:28 น.</time></span>
+              </div>
+              <a class="news-link" href="https://finance.yahoo.com/economy/policy/articles/dutch-reject-u-tweaks-asml-162839258.html" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>Dutch reject U.S. tweaks to ASML China curbs in Match Act, Bloomberg reports</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <ul class="news-points"><li>รัฐบาลเนเธอร์แลนด์ปฏิเสธการปรับแก้ของสหรัฐฯ ต่อมาตรการจำกัดการส่งออกเครื่องจักรของ ASML ไปยังจีนภายใต้ร่างกฎหมาย MATCH Act โดยรัฐมนตรีการค้าระบุว่าจุดยืนไม่เปลี่ยนแปลงและต้องการให้ยกเลิกร่างกฎหมายนี้</li><li>ร่างกฎหมายมีเป้าหมายเข้มงวดการควบคุมการส่งออกอุปกรณ์ผลิตเซมิคอนดักเตอร์ไปจีน และอาจบรรจุในร่างกฎหมายป้องกันประเทศที่ต้องผ่านสภาได้เร็วๆ นี้</li><li>การปรับแก้ของสหรัฐฯ อนุญาตให้บำรุงรักษาอุปกรณ์เดิมในจีนภายใต้ใบอนุญาต แต่ยังคงข้อจำกัดการขายเครื่องใหม่ และ JPMorgan ประเมินว่าหากบังคับใช้ รายได้ของ ASML ปี 2028 อาจต่ำกว่าประมาณการราว 10%</li><li>หุ้น ASML ลดลง 24% ในช่วงหกเดือนที่ผ่านมา ส่วนเนเธอร์แลนด์ระบุว่าจะหาทางป้องกันการบังคับใช้หากรัฐสภาสหรัฐฯ ผ่านกฎหมายนี้</li></ul>
+              <div class="news-keyword-group">
+                <strong>คีย์เวิร์ด</strong>
+                <ul class="news-keywords"><li>ASML</li><li>MATCH Act</li><li>การควบคุมการส่งออก</li><li>จีน</li></ul>
+              </div>
+            </li></ul>
+        </details><details class="details">
+          <summary>
+            <span class="show-details">ดูข่าวที่ยังไม่มีสรุป</span>
+            <span class="hide-details">ย่อรายการข่าวที่ยังไม่มีสรุป</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <ul class="news-list"><li class="news-story">
+              <div class="news-meta">
+                <span>www.tikr.com</span>
+                <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><time datetime="2026-12-05T12:19:44+07:00">5 ธ.ค. 2026 12:19 น.</time></span>
+              </div>
+              <a class="news-link" href="https://www.tikr.com/blog/musks-terafab-could-need-100-euv-machines-asml-sees-it-as-too-ambitious-heres-the-upside-if-it-isnt?ref=yahoofinance&amp;tlnk=yf-261205-whp4fx3p" lang="en" target="_blank" rel="noopener noreferrer">
+                <span>Musk’s Terafab Could Need 100 EUV Machines. ASML Sees It as “Too Ambitious.” Here’s the Upside if It Isn’t</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+              </a>
+              <p class="news-article-notice">อ่านเนื้อหาจากต้นทางไม่ได้</p>
+            </li></ul>
+        </details>
+        </div>
+        
+      </div>
+<div class="topic-panel tone-earnings" id="panel-ASML-earnings" data-topic-panel aria-labelledby="panel-ASML-earnings-title">
+        <div class="panel-body">
+          <div class="panel-heading">
+            <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#icon-earnings"></use></svg></span>
+            <div>
+              <p class="panel-topic">การเติบโตของกำไร</p>
+              <h4 id="panel-ASML-earnings-title">กำไรสุทธิเต็มปีบัญชี</h4>
+            </div>
+          </div>
+          <p class="panel-period">งวด 1 ม.ค. 2025 ถึง 31 ธ.ค. 2025</p>
+          <p class="panel-summary">กำไรสุทธิตามมาตรฐาน US GAAP จากงบกำไรขาดทุนรวมของบริษัท</p>
+          <dl class="metrics"><div class="metric">
+          <dt>กำไรสุทธิ US GAAP</dt>
+          <dd><strong>9,609.4</strong><span>ล้านยูโร</span></dd>
+        </div>
+<div class="metric">
+          <dt>เปลี่ยนแปลงจากงวดเดียวกันปีก่อน</dt>
+          <dd><strong>+26.9%</strong><span></span></dd>
+        </div></dl><details class="details">
+          <summary>
+            <span class="show-details">ดูรายละเอียด</span>
+            <span class="hide-details">ย่อรายละเอียด</span><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>
+          </summary>
+          <p>งวดเดียวกันของปีก่อน (1 ม.ค. 2024 ถึง 31 ธ.ค. 2024) มีกำไรสุทธิ 7,571.6 ล้านยูโร คำนวณอัตราเปลี่ยนแปลงจากกำไรสุทธิของทั้งสองงวดในแบบยื่นฉบับเดียวกัน</p>
+        </details><p class="panel-update">ตรวจ SEC ล่าสุด <time datetime="2026-12-06T22:03:03+07:00">6 ธ.ค. 2026 22:03 น.</time> (เวลาไทย)</p>
+        </div>
+        <div class="panel-meta">
+        <span class="source-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><span>ยื่นงบ <time datetime="2026-02-25">25 ก.พ. 2026</time></span></span>
+        <a class="source-link" href="https://www.sec.gov/Archives/edgar/data/937966/000162828026011378/0001628280-26-011378-index.htm" target="_blank" rel="noopener noreferrer">
+          <span>SEC EDGAR · แบบ 20-F</span><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+        </a>
+      </div>
+      </div></div>
+          </div>
+        </section>
+      </article>
+  </main>
+
+  <footer class="site-footer wrap">
+    <div class="footer-glass">
+      <svg class="footer-flow" viewBox="0 0 1100 180" preserveAspectRatio="none" aria-hidden="true">
+        <use href="#glass-flow"></use>
+      </svg>
+      <div class="footer-note">
+        <div class="footer-text">
+          <svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg>
+          <div>
+            <p>เป็นข้อมูลสรุปเพื่อการศึกษา <span class="keep-together">ไม่ใช่คำแนะนำซื้อขาย</span></p>
+            <p>สรุปโดย AI อาจคลาดเคลื่อน ตรวจสอบจากลิงก์ต้นทาง</p>
+          </div>
+        </div>
+        <a class="back-top" href="#top">กลับขึ้นด้านบน <svg class="icon" aria-hidden="true"><use href="#icon-up"></use></svg></a>
+      </div>
+      <div class="footer-wordmark" aria-hidden="true">AI Stock Monitor</div>
+    </div>
+  </footer>
+
+  <script>
+    const verticalGallery = window.matchMedia("(min-width: 48rem)");
+    const stocks = Array.from(document.querySelectorAll("[data-stock]"));
+    for (const stock of stocks) {
+      const gallery = stock.querySelector("[data-topic-gallery]");
+      const choices = Array.from(gallery.querySelectorAll("[data-topic-choice]"));
+      const panels = choices.map((choice) => document.getElementById(choice.hash.slice(1)));
+      const controls = stock.querySelector("[data-gallery-controls]");
+      const status = stock.querySelector("[data-topic-status]");
+      const defaultIndex = choices.findIndex((choice) => choice.classList.contains("tone-" + stock.dataset.initialTopic));
+      let selected = defaultIndex;
+
+      function selectTopic(index, focus = false) {
+        selected = (index + choices.length) % choices.length;
+        choices.forEach((choice, position) => {
+          const active = position === selected;
+          const distance = Math.max(-3, Math.min(3, position - selected));
+          choice.setAttribute("aria-selected", String(active));
+          choice.tabIndex = active ? 0 : -1;
+          choice.style.setProperty("--tab-angle", (distance * -6) + "deg");
+          choice.style.setProperty("--tab-depth", (Math.abs(distance) * -12) + "px");
+          panels[position].hidden = !active;
+        });
+        if (focus) choices[selected].focus();
+      }
+
+      function topicFromHash() {
+        const fragment = window.location.hash;
+        return choices.findIndex((choice) => choice.hash === fragment || "#" + choice.id === fragment);
+      }
+
+      function setGalleryOrientation() {
+        gallery.setAttribute("aria-orientation", verticalGallery.matches ? "vertical" : "horizontal");
+      }
+
+      gallery.setAttribute("role", "tablist");
+      setGalleryOrientation();
+      verticalGallery.addEventListener("change", setGalleryOrientation);
+      choices.forEach((choice, index) => {
+        const panel = panels[index];
+        choice.setAttribute("role", "tab");
+        choice.setAttribute("aria-controls", panel.id);
+        panel.setAttribute("role", "tabpanel");
+        panel.setAttribute("aria-labelledby", choice.id);
+        panel.tabIndex = 0;
+        choice.addEventListener("click", (event) => {
+          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          event.preventDefault();
+          selectTopic(index);
+        });
+      });
+
+      gallery.addEventListener("keydown", (event) => {
+        switch (event.key) {
+          case "ArrowUp": if (!verticalGallery.matches) return;
+          case "ArrowLeft": selectTopic(selected - 1, true); break;
+          case "ArrowDown": if (!verticalGallery.matches) return;
+          case "ArrowRight": selectTopic(selected + 1, true); break;
+          case "Home": selectTopic(0, true); break;
+          case "End": selectTopic(choices.length - 1, true); break;
+          case " ": selectTopic(choices.indexOf(event.target)); break;
+          default: return;
+        }
+        event.preventDefault();
+      });
+
+      for (const button of controls.querySelectorAll("[data-topic-step]")) {
+        button.addEventListener("click", () => {
+          selectTopic(selected + Number(button.dataset.topicStep));
+          status.textContent = "กำลังแสดง " + choices[selected].getAttribute("aria-label");
+        });
+      }
+      controls.hidden = false;
+      const initialFromHash = topicFromHash();
+      selectTopic(initialFromHash < 0 ? defaultIndex : initialFromHash);
+      window.addEventListener("hashchange", () => {
+        const index = topicFromHash();
+        if (index >= 0) selectTopic(index);
+      });
+    }
+
+    const stockLinks = document.querySelectorAll(".stock-nav a");
+    if (stockLinks.length) {
+      let currentStock = stocks[0];
+
+      function selectStock(stock) {
+        currentStock = stock;
+        for (const section of stocks) section.hidden = section !== currentStock;
+        for (const link of stockLinks) {
+          if (link.hash === "#" + currentStock.id) link.setAttribute("aria-current", "true");
+          else link.removeAttribute("aria-current");
+        }
+      }
+
+      function selectStockFromHash() {
+        const target = document.getElementById(window.location.hash.slice(1));
+        selectStock(target?.closest("[data-stock]") || (window.location.hash ? currentStock : stocks[0]));
+      }
+
+      for (const link of stockLinks) {
+        link.addEventListener("click", (event) => {
+          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          event.preventDefault();
+          if (window.location.hash !== link.hash) window.history.pushState(null, "", link.hash);
+          selectStock(document.getElementById(link.hash.slice(1)));
+        });
+      }
+      selectStockFromHash();
+      window.addEventListener("hashchange", selectStockFromHash);
+    }
+  </script>
+</body>
+</html>
